@@ -37,31 +37,31 @@ jobs:
           cd content
           mkdocs build -v --site-dir ../site
 
-      # Kundli Bridge app: source lives in My_blogsite/apps/kundli-bridge (private).
-      # Built here and served at /my_musings/kundli/. Skipped if that folder isn't there.
-      - name: Set up Node.js (for Kundli Bridge)
-        if: hashFiles('content/apps/kundli-bridge/frontend/package-lock.json') != ''
+      # Orbis app: source lives in My_blogsite/apps/orbis (private).
+      # Built here and served at /my_musings/orbis/. Skipped if that folder isn't there.
+      - name: Set up Node.js (for Orbis)
+        if: hashFiles('content/apps/orbis/frontend/package-lock.json') != ''
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Build Kundli Bridge
-        if: hashFiles('content/apps/kundli-bridge/frontend/package-lock.json') != ''
+      - name: Build Orbis
+        if: hashFiles('content/apps/orbis/frontend/package-lock.json') != ''
         run: |
-          cd content/apps/kundli-bridge/frontend
+          cd content/apps/orbis/frontend
           npm ci
           npm run build
           # AGPL source download for the app's "Source code" link
           # (whole project except the prebuilt third-party engine files)
           mkdir -p dist/source
           cd ../..
-          zip -qr kundli-bridge/frontend/dist/source/kundli-bridge-source.zip kundli-bridge \
-            -x 'kundli-bridge/frontend/public/engine/*' \
-            -x 'kundli-bridge/frontend/node_modules/*' \
-            -x 'kundli-bridge/frontend/dist/*'
+          zip -qr orbis/frontend/dist/source/orbis-source.zip orbis \
+            -x 'orbis/frontend/public/engine/*' \
+            -x 'orbis/frontend/node_modules/*' \
+            -x 'orbis/frontend/dist/*'
           cd "$GITHUB_WORKSPACE"
-          rm -rf site/kundli
-          cp -r content/apps/kundli-bridge/frontend/dist site/kundli
+          rm -rf site/orbis
+          cp -r content/apps/orbis/frontend/dist site/orbis
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
