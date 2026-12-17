@@ -1,0 +1,20 @@
+{
+  "packages": [
+    "numpy",
+    "pytz",
+    "python-dateutil",
+    "six",
+    "tzdata",
+    "pillow",
+    "charset-normalizer"
+  ],
+  "wheels": [
+    "pyswisseph-2.10.3.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+    "reportlab-4.4.4-py3-none-any.whl"
+  ],
+  "ephemeris": [
+    "seas_18.se1",
+    "semo_18.se1",
+    "sepl_18.se1"
+  ]
+}
