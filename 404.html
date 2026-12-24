@@ -40,10 +40,12 @@
         
         
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Chakra+Petch:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Chakra Petch";--md-code-font:"JetBrains Mono"}</style>
       
     
+    
+      <link rel="stylesheet" href="/assets/extra.css">
     
     <script>__md_scope=new URL("/",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -71,7 +73,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal">
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -91,7 +93,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="/." title="SIFT" class="md-header__button md-logo" aria-label="SIFT" data-md-component="logo">
       
-  <img src="/assets/images/site_logo.png" alt="logo">
+  <img src="/assets/images/site_logo_pixel.png" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -121,7 +123,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
     
   
 </form>
@@ -186,6 +188,8 @@
     
     <div class="md-container" data-md-component="container">
       
+  
+
       
         
           
@@ -277,7 +281,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="/." title="SIFT" class="md-nav__button md-logo" aria-label="SIFT" data-md-component="logo">
       
-  <img src="/assets/images/site_logo.png" alt="logo">
+  <img src="/assets/images/site_logo_pixel.png" alt="logo">
 
     </a>
     SIFT
@@ -439,6 +443,8 @@
     
     
       <script src="/assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="/assets/js/scene.js"></script>
       
     
   </body>

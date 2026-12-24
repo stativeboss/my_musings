@@ -40,10 +40,12 @@
         
         
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Chakra+Petch:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Chakra Petch";--md-code-font:"JetBrains Mono"}</style>
       
     
+    
+      <link rel="stylesheet" href="assets/extra.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -71,7 +73,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal">
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -96,7 +98,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="." title="SIFT" class="md-header__button md-logo" aria-label="SIFT" data-md-component="logo">
       
-  <img src="assets/images/site_logo.png" alt="logo">
+  <img src="assets/images/site_logo_pixel.png" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -126,7 +128,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="teal"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
     
   
 </form>
@@ -191,6 +193,38 @@
     
     <div class="md-container" data-md-component="container">
       
+  
+    
+    <section class="sift-console" data-console aria-label="SIFT">
+      <div class="sift-screen">
+        <canvas data-sprite="assets/images/sift_sprite.png" role="img"
+          aria-label="Pixel art of a rainy gorge: a caveman shelters in a firelit cave with a painted rock, next to a waterfall"></canvas>
+        <div class="sift-title">
+          <p class="sift-name">SIFT</p>
+          <p class="sift-tag">Systematic Indexing of Found Things</p>
+          <ul class="sift-menu">
+            
+              <li><a href="#welcome-to-my-blog">Read</a></li>
+            
+              <li><a href="https://stativeboss.github.io/my_musings/orbis/">Orbis</a></li>
+            
+          </ul>
+        </div>
+      </div>
+      <div class="sift-pad">
+        <div class="sift-dpad">
+          <button type="button" data-move="-1" aria-label="Previous menu item"></button>
+          <button type="button" data-move="1" aria-label="Next menu item"></button>
+        </div>
+        <div class="sift-pills">
+          <button type="button" data-search>Search</button>
+          <button type="button" data-pause>Pause</button>
+        </div>
+        <button type="button" class="sift-a" data-open aria-label="Open the selected menu item">A</button>
+      </div>
+    </section>
+  
+
       
         
           
@@ -284,7 +318,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="." title="SIFT" class="md-nav__button md-logo" aria-label="SIFT" data-md-component="logo">
       
-  <img src="assets/images/site_logo.png" alt="logo">
+  <img src="assets/images/site_logo_pixel.png" alt="logo">
 
     </a>
     SIFT
@@ -448,7 +482,6 @@
     <div class="md-content__inner">
       <header class="md-typeset">
         <h1 id="welcome-to-my-blog">Welcome to My blog</h1>
-<p><img alt="Site Logo" src="assets/images/site_logo.png" /></p>
 <p>In this context </br> 
 SIFT: Systematic Indexing of Found Things.</p>
 <p>Dic. </br>
@@ -509,6 +542,8 @@ SIFT: Systematic Indexing of Found Things.</p>
     
     
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="assets/js/scene.js"></script>
       
     
   </body>
