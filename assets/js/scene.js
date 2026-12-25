@@ -277,7 +277,7 @@
       drops = [];
       for (var i = 0; i < canvas.width * canvas.height / 420; i++)
         drops.push([Math.floor(hash(i, 200) * canvas.width), hash(i, 201) * canvas.height, 5 + Math.floor(hash(i, 202) * 7), 7 + hash(i, 203) * 5]);
-      draw(); place();
+      draw();
     }
 
     function draw() {
@@ -313,6 +313,23 @@
         timer = setInterval(function () { frame++; draw(); }, 1000 / FPS);
     }
 
+    // Start the picture first, so that nothing below can leave the screen blank
+    var ro = new ResizeObserver(function () { size(); place(); });
+    var io = new IntersectionObserver(function (e) {
+      visible = e[e.length - 1].isIntersecting; run();
+    });
+    ro.observe(canvas); io.observe(canvas);
+    document.addEventListener("visibilitychange", run);
+    var typer = 0; // the timer that types a line or waits for the next one
+    var gone = false;
+    stop = function () {
+      gone = true; clearTimeout(typer);
+      clearInterval(timer); ro.disconnect(); io.disconnect();
+      document.removeEventListener("visibilitychange", run);
+    };
+    size(); run();
+    spriteReady.then(draw);
+
     // Console controls
     var pause = root.querySelector("[data-pause]");
     function label() {
@@ -323,10 +340,9 @@
     pause.onclick = function () { paused = !paused; label(); run(); };
     var items = Array.prototype.slice.call(root.querySelectorAll(".sift-menu a")), at = 0;
     var bubble = root.querySelector(".sift-bubble"), heard = root.querySelector(".sift-heard");
-    var typer = 0; // the timer that types a line or waits for the next one
 
     function place() { // his words sit above his head
-      if (bubble.hidden || !world.head) return;
+      if (!bubble || bubble.hidden || !world.head) return;
       var s = canvas.clientWidth / canvas.width, box = canvas.clientWidth;
       var hx = (world.head.x - left) * s, hy = (world.head.y - top) * s;
       var bx = Math.max(10, Math.min(box - bubble.offsetWidth - 10, hx - bubble.offsetWidth / 2));
@@ -335,6 +351,7 @@
     }
     // Types one line, holds it, then moves to the next. The last line stays.
     function say(lines, k) {
+      if (!bubble) return;
       clearTimeout(typer);
       var text = lines[k], a = bubble.children[0], b = bubble.children[1];
       var n = still.matches ? text.length : 0;
@@ -352,8 +369,8 @@
       var next = (n + items.length) % items.length;
       if (next === at && !bubble.hidden) return;
       at = next;
-      var lines = items[at].dataset.says.split("|");
-      heard.textContent = lines.join(" ");
+      var lines = (items[at].dataset.says || "").split("|");
+      if (heard) heard.textContent = lines.join(" ");
       say(lines, 0);
       items.forEach(function (a, i) { a.classList.toggle("is-on", i === at); });
     }
@@ -369,26 +386,12 @@
     });
     root.querySelector("[data-open]").onclick = function () { items[at].click(); };
 
-    var ro = new ResizeObserver(size), io = new IntersectionObserver(function (e) {
-      visible = e[e.length - 1].isIntersecting; run();
-    });
-    ro.observe(canvas); io.observe(canvas);
-    document.addEventListener("visibilitychange", run);
-    label(); size(); run();
+    label();
     items[0].classList.add("is-on");
-    var gone = false;
-    spriteReady.then(function () { // he waits until he is on screen
-      if (gone) return;
-      draw();
-      select(at);
+    spriteReady.then(function () { // the first lines wait until he is on screen
+      if (!gone) select(at);
     });
     document.fonts.ready.then(place);
-
-    stop = function () {
-      gone = true; clearTimeout(typer);
-      clearInterval(timer); ro.disconnect(); io.disconnect();
-      document.removeEventListener("visibilitychange", run);
-    };
   }
 
   // Material swaps pages without a reload, so set up again after each one
