@@ -7,7 +7,7 @@
   font-display: swap;
 }
 
-@font-face { /* the caveman's lettering */
+@font-face { /* the home page lettering */
   font-family: "VT323";
   src: url("fonts/vt323.woff2") format("woff2");
   font-display: swap;
@@ -92,6 +92,7 @@
 body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top) { display: none; }
 
 .sift-console {
+  --sift-pixel: "VT323", "Courier New", monospace; /* slim lettering on this page */
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -137,13 +138,14 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 }
 .sift-title :is(h1, p) { margin: 0; }
 .sift-name {
-  font-size: clamp(5rem, 13vw, 9rem);
-  font-weight: 700;
-  line-height: 0.85;
+  font-size: clamp(6rem, 13vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.72;
+  letter-spacing: 0.02em;
   color: #f0ebfa;
-  text-shadow: 0 4px #a297c1, 0 8px #655890, 0 12px var(--sift-deep);
+  text-shadow: 0 3px #8276a8, 0 6px var(--sift-deep);
 }
-.sift-title .sift-tag { margin: 1.3rem 0 0.9rem; font-size: 1.05rem; line-height: 1.25; text-shadow: 0 2px var(--sift-deep); }
+.sift-title .sift-tag { margin: 1.1rem 0 0.9rem; font-size: 1.4rem; line-height: 1.25; text-shadow: 0 2px var(--sift-deep); }
 .sift-menu {
   width: max-content;
   min-width: 11rem;
@@ -157,7 +159,8 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 .sift-menu a {
   display: block;
   padding: 0.3rem 0.8rem 0.3rem 1.6rem;
-  font-size: 1rem;
+  font-size: 1.4rem;
+  line-height: 1.1;
   position: relative;
 }
 .sift-menu a.is-on { color: var(--sift-deep); background: var(--sift-ember); }
@@ -229,7 +232,7 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 .sift-pill {
   min-width: 84px;
   min-height: 44px;
-  font-size: 0.85rem;
+  font-size: 1.15rem;
   background: var(--sift-shell-lo);
   border-radius: 22px;
   box-shadow: 0 3px var(--sift-deep);
@@ -237,8 +240,8 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 .sift-pad .sift-a {
   width: 60px;
   height: 60px;
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 400;
   color: var(--sift-deep);
   background: var(--sift-ember);
   border-radius: 50%;
@@ -303,13 +306,14 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 @media (max-width: 44.98em) and (orientation: portrait) {
   /* Title in the sky, menu on the rocks at the bottom */
   .sift-title { inset: 16px; display: flex; flex-direction: column; align-items: flex-start; }
-  .sift-name { font-size: min(26cqw, 17cqh); }
+  .sift-name { font-size: min(33cqw, 22cqh); }
   .sift-title .sift-tag {
     margin-top: min(6cqw, 4cqh);
-    font-size: min(4.7cqw, 19px);
-    text-shadow: 2px 0 var(--sift-deep), -2px 0 var(--sift-deep), 0 2px var(--sift-deep), 0 -2px var(--sift-deep);
+    font-size: min(6cqw, 25px);
+    text-shadow: 1px 0 var(--sift-deep), -1px 0 var(--sift-deep), 0 1px var(--sift-deep), 0 -1px var(--sift-deep), 0 0 6px var(--sift-deep);
   }
-  .sift-menu { margin-top: auto; font-size: 20px; }
+  .sift-menu { margin-top: auto; }
+  .sift-menu a { font-size: 26px; padding-block: 3px; }
   .sift-bubble { max-width: calc(100% - 16px); font-size: min(7.4cqw, 26px); }
 }
 
@@ -328,9 +332,9 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
   .sift-pad .sift-a { grid-area: 1 / 3; place-self: end center; margin-bottom: 12px; }
   .sift-pill { grid-area: 2 / 3; place-self: start center; margin-top: 12px; }
   .sift-title { left: 4cqw; bottom: 6cqh; }
-  .sift-name { font-size: min(27cqh, 17cqw); }
-  .sift-title .sift-tag { margin: 7cqh 0 5cqh; font-size: min(6.5cqh, 2.6cqw, 18px); }
+  .sift-name { font-size: min(36cqh, 21cqw); }
+  .sift-title .sift-tag { margin: 7cqh 0 5cqh; font-size: min(8.5cqh, 3.5cqw, 24px); }
   .sift-menu { min-width: 0; width: min(34cqw, 200px); padding: 4px; }
-  .sift-menu a { padding: 2px 10px 2px 28px; font-size: min(7.5cqh, 18px); }
+  .sift-menu a { padding: 2px 10px 2px 28px; font-size: min(9.5cqh, 25px); line-height: 1; }
   .sift-bubble { max-width: 56cqw; font-size: min(4.2cqw, 9cqh, 24px); }
 }
