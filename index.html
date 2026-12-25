@@ -10,6 +10,8 @@
       
       
       
+        <link rel="next" href="blog/">
+      
       
         
       
@@ -19,7 +21,7 @@
     
     
       
-        <title>SIFT</title>
+        <title>SIFT - SIFT</title>
       
     
     
@@ -81,11 +83,6 @@
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
       
-        
-        <a href="#welcome-to-my-blog" class="md-skip">
-          Skip to content
-        </a>
-      
     </div>
     <div data-md-component="announce">
       
@@ -115,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Welcome to My blog
+              SIFT
             
           </span>
         </div>
@@ -194,36 +191,33 @@
     <div class="md-container" data-md-component="container">
       
   
-    
-    <section class="sift-console" data-console aria-label="SIFT">
-      <div class="sift-screen">
-        <canvas data-sprite="assets/images/sift_sprite.png" role="img"
-          aria-label="Pixel art of a rainy gorge: a caveman shelters in a firelit cave with a painted rock, next to a waterfall"></canvas>
-        <div class="sift-title">
-          <p class="sift-name">SIFT</p>
-          <p class="sift-tag">Systematic Indexing of Found Things</p>
-          <ul class="sift-menu">
-            
-              <li><a href="#welcome-to-my-blog">Read</a></li>
-            
-              <li><a href="https://stativeboss.github.io/my_musings/orbis/">Orbis</a></li>
-            
-          </ul>
-        </div>
+  <section class="sift-console" data-console aria-label="SIFT">
+    <div class="sift-screen">
+      <canvas data-sprite="assets/images/sift_sprite.png" role="img"
+        aria-label="Pixel art of a rainy gorge: a caveman shelters in a firelit cave with a painted rock, next to a waterfall"></canvas>
+      <div class="sift-title">
+        <h1 class="sift-name">SIFT</h1>
+        <p class="sift-tag">Systematic Indexing of Found Things</p>
+        <ul class="sift-menu">
+          
+            <li><a href="blog/" data-says="This is my knowledge log.|Notes on things I found.">Read</a></li>
+          
+            <li><a href="https://stativeboss.github.io/my_musings/orbis/" data-says="Vedic birth charts.|Give date, time, place.|Get a PDF to read.">Orbis</a></li>
+          
+        </ul>
       </div>
-      <div class="sift-pad">
-        <div class="sift-dpad">
-          <button type="button" data-move="-1" aria-label="Previous menu item"></button>
-          <button type="button" data-move="1" aria-label="Next menu item"></button>
-        </div>
-        <div class="sift-pills">
-          <button type="button" data-search>Search</button>
-          <button type="button" data-pause>Pause</button>
-        </div>
-        <button type="button" class="sift-a" data-open aria-label="Open the selected menu item">A</button>
+      <p class="sift-bubble" aria-hidden="true" hidden><span></span><span></span></p>
+      <p class="sift-heard" role="status"></p>
+    </div>
+    <div class="sift-pad">
+      <div class="sift-dpad">
+        <button type="button" data-move="-1" aria-label="Previous menu item"></button>
+        <button type="button" data-move="1" aria-label="Next menu item"></button>
       </div>
-    </section>
-  
+      <button type="button" class="sift-pill" data-pause>Pause</button>
+      <button type="button" class="sift-a" data-open aria-label="Open the selected menu item">A</button>
+    </div>
+  </section>
 
       
         
@@ -242,6 +236,25 @@
   
     <li class="md-tabs__item md-tabs__item--active">
       <a href="." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="blog/" class="md-tabs__link">
         
   
   
@@ -267,25 +280,6 @@
     
   
   Orbis
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="." class="md-tabs__link">
-        
-  
-  
-    
-  
-  Archive
 
       </a>
     </li>
@@ -333,27 +327,21 @@
     
   
   
-    
-      
-    
-  
   
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+      
+      <a href="." class="md-nav__link md-nav__link--active">
         
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
   
   
   <span class="md-ellipsis">
     
   
-    Welcome to My blog
+    Home
   
 
     
@@ -361,10 +349,22 @@
   
   
 
-          <span class="md-nav__icon md-icon"></span>
-        </label>
+      </a>
       
-      <a href="." class="md-nav__link md-nav__link--active">
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="blog/" class="md-nav__link">
         
   
   
@@ -380,37 +380,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#orbis" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Orbis
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
     </li>
   
 
@@ -442,33 +411,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="." class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Archive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -478,25 +420,96 @@
             
           
           
-  <div class="md-content" data-md-component="content">
-    <div class="md-content__inner">
-      <header class="md-typeset">
-        <h1 id="welcome-to-my-blog">Welcome to My blog</h1>
-<p>In this context </br> 
-SIFT: Systematic Indexing of Found Things.</p>
-<p>Dic. </br>
-<strong>Sift</strong> <em>(verb)</em>: to examine something very carefully.<br />
-<em>Example:</em> <em>It takes weeks to sift through all the evidence.</em></p>
-<p>A personal knowledge log.</p>
-<h2 id="orbis">Orbis</h2>
-<p>Orbis makes a Vedic birth chart from a date, time and place of birth, and gives you a PDF to read and a file to share with an AI chat. It runs in your browser, and you can add it to your phone's home screen.</p>
-<p><a class="md-button md-button--primary" href="https://stativeboss.github.io/my_musings/orbis/">Open Orbis</a></p>
-      </header>
-      
-      
-    </div>
-  </div>
+            <div class="md-content" data-md-component="content">
+              
+                
 
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+  <h1>Home</h1>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+  <form class="md-feedback" name="feedback" hidden>
+    <fieldset>
+      <legend class="md-feedback__title">
+        
+      </legend>
+      <div class="md-feedback__inner">
+        <div class="md-feedback__list">
+          
+            <button class="md-feedback__icon md-icon" type="submit" title="This page was helpful" data-md-value="1">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 9v12H1V9zm4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21zm0-2h9.03L21 12v-2h-8.79l1.13-5.32L9 9.03z"/></svg>
+            </button>
+          
+            <button class="md-feedback__icon md-icon" type="submit" title="This page could be improved" data-md-value="0">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 15V3h4v12zM15 3a2 2 0 0 1 2 2v10c0 .55-.22 1.05-.59 1.41L9.83 23l-1.06-1.06c-.27-.27-.44-.64-.44-1.06l.03-.31.95-4.57H3a2 2 0 0 1-2-2v-2c0-.26.05-.5.14-.73l3.02-7.05C4.46 3.5 5.17 3 6 3zm0 2H5.97L3 12v2h8.78l-1.13 5.32L15 14.97z"/></svg>
+            </button>
+          
+        </div>
+        <div class="md-feedback__note">
+          
+            <div data-md-value="1" hidden>
+              
+              
+                
+              
+              
+              
+                
+                
+              
+              Thanks for your feedback!
+            </div>
+          
+            <div data-md-value="0" hidden>
+              
+              
+                
+              
+              
+              
+                
+                
+              
+              Thanks for your feedback! Help us improve this page by using our <a href="..." target="_blank" rel="noopener">feedback form</a>.
+            </div>
+          
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+
+                
+              </article>
+            </div>
+          
           
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>

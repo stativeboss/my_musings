@@ -8,6 +8,8 @@
   var W = 640, H = 280, FALL = 405, LEDGE = 176, FPS = 12;
   var RIGHT = 566; // world column that sits at the right edge of the screen
   var BASE = 220;  // lowest row on wide screens; tall phone screens show more
+  var UP = 120;    // extra rows above row 0, for tall screens
+  var ROWS = H + UP;
 
   // Colour ramps, dark to light
   var SKY = ["#2b2447", "#3a3160", "#4d4278", "#655890", "#8276a8", "#a297c1", "#c2b8d8"];
@@ -44,14 +46,14 @@
   function fbm(x, y) { return noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15; }
 
   function build() {
-    var img = new Uint8ClampedArray(W * H * 4);
-    var cyc = new Uint8Array(W * H); // 0 = still, else 1 + set * 8 + phase
-    var dry = new Uint8Array(W * H); // 1 = sheltered from the rain
+    var img = new Uint8ClampedArray(W * ROWS * 4);
+    var cyc = new Uint8Array(W * ROWS); // 0 = still, else 1 + set * 8 + phase
+    var dry = new Uint8Array(W * ROWS); // 1 = sheltered from the rain
 
     function put(x, y, c) {
-      x |= 0; y |= 0;
-      if (x < 0 || y < 0 || x >= W || y >= H) return;
-      var i = y * W + x, o = i * 4;
+      x = Math.floor(x); y = Math.floor(y);
+      if (x < 0 || y < -UP || x >= W || y >= H) return;
+      var i = (y + UP) * W + x, o = i * 4;
       img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; img[o + 3] = 255;
       cyc[i] = 0;
     }
@@ -60,14 +62,14 @@
       put(x, y, ramp[Math.min(ramp.length - 1, Math.floor(t + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16))]);
     }
     function cycle(x, y, set, phase) {
-      if (x < 0 || y < 0 || x >= W || y >= H) return;
-      cyc[y * W + x] = 1 + set * 8 + (((phase | 0) % 8) + 8) % 8;
+      if (x < 0 || y < -UP || x >= W || y >= H) return;
+      cyc[(y + UP) * W + x] = 1 + set * 8 + (((phase | 0) % 8) + 8) % 8;
     }
 
     var sky = rgbs(SKY), far = rgbs(FAR), mid = rgbs(MID), near = rgbs(NEAR), leaf = rgbs(LEAF), pine = rgbs(PINE);
     var x, y, i;
 
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++)
+    for (y = -UP; y < H; y++) for (x = 0; x < W; x++)
       shade(x, y, sky, y / 72 + (fbm(x / 60, y / 14) - 0.5) * 0.35 - Math.abs(x - FALL) / 900);
 
     // A rock wall: `edge` is how far from the falls it starts at each height
@@ -75,7 +77,7 @@
       for (var d = 0; d < W; d++) {
         var px = FALL + side * d;
         if (px < 0 || px >= W) continue;
-        for (var py = Math.max(0, Math.floor(top(d, px))); py < H; py++) {
+        for (var py = Math.max(-UP, Math.floor(top(d, px))); py < H; py++) {
           var e = edge(py);
           if (d < e) continue;
           var n = fbm(px / grain, py / (grain * 3.2)), n2 = fbm((px + 1.5 * side) / grain, py / (grain * 3.2));
@@ -192,7 +194,7 @@
         shade(x, y, cave, lit);
         // where the light fades, let it flicker with the fire
         if (lit > 0.4 && lit < 0.6 && ((x + y) & 1)) cycle(x, y, 3, hash(x >> 2, y >> 2) * 3);
-        dry[y * W + x] = 1;
+        dry[(y + UP) * W + x] = 1;
       }
     }
     for (x = cx - 56; x < cx + 58; x++) // warm light along the floor
@@ -220,7 +222,7 @@
     return { img: img, cyc: cyc, dry: dry, put: put, fx: fx };
   }
 
-  // Tint a sprite for dusk, warmer on the side facing the fire
+  // Tint the sprite for firelight and paint it into the scene
   function stamp(world, sprite, sx, sy) {
     var c = document.createElement("canvas");
     c.width = sprite.width; c.height = sprite.height;
@@ -247,7 +249,11 @@
       world = build();
       spriteReady = new Promise(function (done) {
         var im = new Image();
-        im.onload = function () { stamp(world, im, world.fx + 9, LEDGE + 1 - im.height); done(); };
+        im.onload = function () { 
+          world.head = { x: world.fx + 9 + 12, y: LEDGE + 1 - im.height + 8 };
+          stamp(world, im, world.fx + 9, LEDGE + 1 - im.height);
+          done();
+        };
         im.onerror = done; // the scene still works without the sprite
         im.src = canvas.dataset.sprite;
       });
@@ -261,23 +267,24 @@
     function size() {
       var w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      var s = Math.max(2, Math.ceil(w / 460), Math.ceil(h / H));
+      var s = Math.max(2, Math.ceil(w / 460), Math.ceil(h / ROWS));
       canvas.width = Math.min(W, Math.ceil(w / s));
-      canvas.height = Math.min(H, Math.ceil(h / s));
+      canvas.height = Math.min(ROWS, Math.ceil(h / s));
       left = Math.max(0, Math.min(W - canvas.width, RIGHT - (canvas.width < 220 ? 24 : 0) - canvas.width));
-      top = Math.max(0, Math.min(H - canvas.height, BASE - canvas.height));
+      // tall screens gain rows both above and below the usual view
+      top = Math.max(-UP, Math.floor(Math.min(H, BASE + Math.max(0, canvas.height - BASE) * 0.45)) - canvas.height);
       out = g.createImageData(canvas.width, canvas.height);
       drops = [];
       for (var i = 0; i < canvas.width * canvas.height / 420; i++)
         drops.push([Math.floor(hash(i, 200) * canvas.width), hash(i, 201) * canvas.height, 5 + Math.floor(hash(i, 202) * 7), 7 + hash(i, 203) * 5]);
-      draw();
+      draw(); place();
     }
 
     function draw() {
       if (!out) return;
       var w = canvas.width, h = canvas.height, px = out.data, x, y, o;
       for (y = 0; y < h; y++) {
-        var from = ((y + top) * W + left);
+        var from = ((y + top + UP) * W + left);
         px.set(world.img.subarray(from * 4, (from + w) * 4), y * w * 4);
         for (x = 0; x < w; x++) {
           var c = world.cyc[from + x];
@@ -292,7 +299,7 @@
         var d = drops[i], y0 = Math.floor((d[1] + frame * d[3]) % (h + 12)) - 12;
         for (var k = 0; k < d[2]; k++) {
           y = y0 + k;
-          if (y < 0 || y >= h || world.dry[(y + top) * W + left + d[0]]) continue;
+          if (y < 0 || y >= h || world.dry[(y + top + UP) * W + left + d[0]]) continue;
           o = (y * w + d[0]) * 4;
           px[o] += 26; px[o + 1] += 28; px[o + 2] += 38;
         }
@@ -314,16 +321,40 @@
       root.classList.toggle("is-paused", paused);
     }
     pause.onclick = function () { paused = !paused; label(); run(); };
-    root.querySelector("[data-search]").onclick = function () {
-      var box = document.getElementById("__search");
-      if (box && !box.checked) box.click();
-      var q = document.querySelector("[data-md-component=search-query]");
-      if (q) q.focus();
-    };
-
     var items = Array.prototype.slice.call(root.querySelectorAll(".sift-menu a")), at = 0;
+    var bubble = root.querySelector(".sift-bubble"), heard = root.querySelector(".sift-heard");
+    var typer = 0; // the timer that types a line or waits for the next one
+
+    function place() { // his words sit above his head
+      if (bubble.hidden || !world.head) return;
+      var s = canvas.clientWidth / canvas.width, box = canvas.clientWidth;
+      var hx = (world.head.x - left) * s, hy = (world.head.y - top) * s;
+      var bx = Math.max(10, Math.min(box - bubble.offsetWidth - 10, hx - bubble.offsetWidth / 2));
+      bubble.style.left = bx + "px";
+      bubble.style.top = Math.max(6, hy - bubble.offsetHeight - 4 * s) + "px";
+    }
+    // Types one line, holds it, then moves to the next. The last line stays.
+    function say(lines, k) {
+      clearTimeout(typer);
+      var text = lines[k], a = bubble.children[0], b = bubble.children[1];
+      var n = still.matches ? text.length : 0;
+      bubble.hidden = false;
+      (function step() { // the rest is laid out but unseen, so the lines do not jump
+        a.textContent = text.slice(0, n);
+        b.textContent = text.slice(n);
+        if (n === 0 || still.matches) place();
+        if (n++ < text.length) typer = setTimeout(step, 32);
+        else if (k + 1 < lines.length) typer = setTimeout(function () { say(lines, k + 1); }, 1800);
+      })();
+    }
+
     function select(n) {
-      at = (n + items.length) % items.length;
+      var next = (n + items.length) % items.length;
+      if (next === at && !bubble.hidden) return;
+      at = next;
+      var lines = items[at].dataset.says.split("|");
+      heard.textContent = lines.join(" ");
+      say(lines, 0);
       items.forEach(function (a, i) { a.classList.toggle("is-on", i === at); });
     }
     items.forEach(function (a, i) {
@@ -337,17 +368,24 @@
       b.onclick = function () { select(at + Number(b.dataset.move)); };
     });
     root.querySelector("[data-open]").onclick = function () { items[at].click(); };
-    select(0);
 
     var ro = new ResizeObserver(size), io = new IntersectionObserver(function (e) {
       visible = e[e.length - 1].isIntersecting; run();
     });
     ro.observe(canvas); io.observe(canvas);
     document.addEventListener("visibilitychange", run);
-    spriteReady.then(draw);
     label(); size(); run();
+    items[0].classList.add("is-on");
+    var gone = false;
+    spriteReady.then(function () { // he waits until he is on screen
+      if (gone) return;
+      draw();
+      select(at);
+    });
+    document.fonts.ready.then(place);
 
     stop = function () {
+      gone = true; clearTimeout(typer);
       clearInterval(timer); ro.disconnect(); io.disconnect();
       document.removeEventListener("visibilitychange", run);
     };
