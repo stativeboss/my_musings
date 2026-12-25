@@ -8,8 +8,8 @@
 }
 
 @font-face { /* the caveman's lettering */
-  font-family: "Press Start 2P";
-  src: url("fonts/press-start-2p.woff2") format("woff2");
+  font-family: "VT323";
+  src: url("fonts/vt323.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -104,6 +104,7 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 }
 .sift-screen {
   position: relative;
+  container-type: size;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -179,13 +180,14 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
   width: max-content;
   max-width: min(17.5rem, 100% - 20px);
   margin: 0;
-  font: 400 14px/1.6 "Press Start 2P", "Courier New", monospace;
+  font: 400 26px/1 "VT323", "Courier New", monospace;
+  letter-spacing: 0.03em;
   text-align: center;
   text-transform: uppercase;
   color: #ffe9a8;
-  text-shadow: 2px 0 var(--sift-deep), -2px 0 var(--sift-deep), 0 2px var(--sift-deep), 0 -2px var(--sift-deep),
-    2px 2px var(--sift-deep), -2px 2px var(--sift-deep), 2px -2px var(--sift-deep), -2px -2px var(--sift-deep),
-    0 4px var(--sift-deep), 2px 4px var(--sift-deep), -2px 4px var(--sift-deep);
+  text-shadow: 1px 0 var(--sift-deep), -1px 0 var(--sift-deep), 0 1px var(--sift-deep), 0 -1px var(--sift-deep),
+    1px 1px var(--sift-deep), -1px 1px var(--sift-deep), 1px -1px var(--sift-deep), -1px -1px var(--sift-deep),
+    0 2px var(--sift-deep), 0 0 6px var(--sift-deep);
 }
 .sift-bubble span:last-child { visibility: hidden; }
 .sift-bubble[hidden] { display: none; }
@@ -289,19 +291,46 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 .md-nav__item .md-nav__link--active { color: var(--sift-ember); }
 .md-top { border-radius: 0; font-family: var(--sift-pixel); background: var(--sift-shell); color: #f0ebfa; }
 
-@media (max-width: 44.98em) {
+/* On touch screens the menu is only a display: the D-pad selects, A opens */
+@media (pointer: coarse) {
+  .sift-menu { pointer-events: none; }
+}
+.sift-console { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+/* Sizes below use cqw and cqh: hundredths of the game screen itself, so the
+   words always fit it whatever the phone or its text size setting. */
+
+@media (max-width: 44.98em) and (orientation: portrait) {
   /* Title in the sky, menu on the rocks at the bottom */
-  .sift-title { inset: 0.9rem 0.8rem 0.9rem; display: flex; flex-direction: column; align-items: flex-start; }
-  .sift-menu { margin-top: auto; }
-  .sift-bubble { font-size: 13px; }
-  .sift-title .sift-tag { font-size: 0.95rem; margin-top: 1.1rem; text-shadow: 2px 0 var(--sift-deep), -2px 0 var(--sift-deep), 0 2px var(--sift-deep), 0 -2px var(--sift-deep); }
+  .sift-title { inset: 16px; display: flex; flex-direction: column; align-items: flex-start; }
+  .sift-name { font-size: min(26cqw, 17cqh); }
+  .sift-title .sift-tag {
+    margin-top: min(6cqw, 4cqh);
+    font-size: min(4.7cqw, 19px);
+    text-shadow: 2px 0 var(--sift-deep), -2px 0 var(--sift-deep), 0 2px var(--sift-deep), 0 -2px var(--sift-deep);
+  }
+  .sift-menu { margin-top: auto; font-size: 20px; }
+  .sift-bubble { max-width: calc(100% - 16px); font-size: min(7.4cqw, 26px); }
 }
 
-@media (max-height: 34em) { /* phones held sideways */
-  .sift-name { font-size: 3.6rem; }
-  .sift-title .sift-tag { margin: 0.9rem 0 0.6rem; font-size: 0.85rem; }
-  .sift-menu a { padding-block: 0.15rem; }
-  .sift-console { min-height: 16rem; }
-  .sift-bubble { font-size: 11px; }
-  .sift-pad { padding-block: 0.3rem; }
+@media (max-height: 34em) and (orientation: landscape) {
+  /* Phones held sideways: controls on both sides of the screen, like a handheld */
+  .sift-console {
+    display: grid;
+    grid-template: 1fr 1fr / auto minmax(0, 1fr) auto;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  }
+  .sift-screen { grid-area: 1 / 2 / 3 / 3; }
+  .sift-pad { display: contents; }
+  .sift-dpad { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .sift-pad .sift-a { grid-area: 1 / 3; place-self: end center; margin-bottom: 12px; }
+  .sift-pill { grid-area: 2 / 3; place-self: start center; margin-top: 12px; }
+  .sift-title { left: 4cqw; bottom: 6cqh; }
+  .sift-name { font-size: min(27cqh, 17cqw); }
+  .sift-title .sift-tag { margin: 7cqh 0 5cqh; font-size: min(6.5cqh, 2.6cqw, 18px); }
+  .sift-menu { min-width: 0; width: min(34cqw, 200px); padding: 4px; }
+  .sift-menu a { padding: 2px 10px 2px 28px; font-size: min(7.5cqh, 18px); }
+  .sift-bubble { max-width: 56cqw; font-size: min(4.2cqw, 9cqh, 24px); }
 }

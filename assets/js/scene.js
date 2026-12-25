@@ -267,12 +267,18 @@
     function size() {
       var w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      var s = Math.max(2, Math.ceil(w / 460), Math.ceil(h / ROWS));
+      // Pixel size: 2 or more on most screens. Short screens get smaller pixels,
+      // matched to the device's own, so that the whole scene still shows.
+      var fine = window.devicePixelRatio || 1;
+      var s = Math.max(w / 460, h / ROWS, Math.min(2, h / 200));
+      s = s >= 2 ? Math.ceil(s) : Math.ceil(s * fine) / fine;
       canvas.width = Math.min(W, Math.ceil(w / s));
       canvas.height = Math.min(ROWS, Math.ceil(h / s));
       left = Math.max(0, Math.min(W - canvas.width, RIGHT - (canvas.width < 220 ? 24 : 0) - canvas.width));
       // tall screens gain rows both above and below the usual view
-      top = Math.max(-UP, Math.floor(Math.min(H, BASE + Math.max(0, canvas.height - BASE) * 0.45)) - canvas.height);
+      var bottom = Math.min(H, BASE + Math.max(0, canvas.height - BASE) * 0.45);
+      if (canvas.width < 220) bottom = Math.max(LEDGE + 60, bottom); // keep the cave clear of the menu
+      top = Math.max(-UP, Math.floor(bottom) - canvas.height);
       out = g.createImageData(canvas.width, canvas.height);
       drops = [];
       for (var i = 0; i < canvas.width * canvas.height / 420; i++)
@@ -318,13 +324,14 @@
     var io = new IntersectionObserver(function (e) {
       visible = e[e.length - 1].isIntersecting; run();
     });
+    var words = new ResizeObserver(function () { place(); });
     ro.observe(canvas); io.observe(canvas);
     document.addEventListener("visibilitychange", run);
     var typer = 0; // the timer that types a line or waits for the next one
     var gone = false;
     stop = function () {
       gone = true; clearTimeout(typer);
-      clearInterval(timer); ro.disconnect(); io.disconnect();
+      clearInterval(timer); ro.disconnect(); io.disconnect(); words.disconnect();
       document.removeEventListener("visibilitychange", run);
     };
     size(); run();
@@ -359,7 +366,6 @@
       (function step() { // the rest is laid out but unseen, so the lines do not jump
         a.textContent = text.slice(0, n);
         b.textContent = text.slice(n);
-        if (n === 0 || still.matches) place();
         if (n++ < text.length) typer = setTimeout(step, 32);
         else if (k + 1 < lines.length) typer = setTimeout(function () { say(lines, k + 1); }, 1800);
       })();
@@ -391,7 +397,8 @@
     spriteReady.then(function () { // the first lines wait until he is on screen
       if (!gone) select(at);
     });
-    document.fonts.ready.then(place);
+    // The words change size when a line changes or their font arrives late
+    if (bubble) words.observe(bubble);
   }
 
   // Material swaps pages without a reload, so set up again after each one
