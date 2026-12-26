@@ -1,4 +1,4 @@
-/* Retro console theme for Material for MkDocs. Dark only. */
+/* For any ordinary page. The console pages have their own style, in console/console.css. */
 
 @font-face {
   font-family: "Pixelify Sans";
@@ -7,55 +7,49 @@
   font-display: swap;
 }
 
-@font-face { /* the home page lettering */
-  font-family: "VT323";
-  src: url("fonts/vt323.woff2") format("woff2");
-  font-display: swap;
-}
-
 [data-md-color-scheme="slate"] {
-  --sift-ink: #ddd6ee;
-  --sift-dim: #a79dc4;
-  --sift-line: #4f4570;
-  --sift-panel: #211b36;
-  --sift-deep: #0f0c1b;
-  --sift-shell: #3a3160;
-  --sift-shell-hi: #5a4f85;
-  --sift-shell-lo: #231c3f;
-  --sift-water: #86c9c6;
-  --sift-ember: #ff8a4c;
+  --sift-ink: #cbc7bc;
+  --sift-dim: #929292;
+  --sift-line: #44474d;
+  --sift-panel: #151619;
+  --sift-deep: #08080a;
+  --sift-shell: #16171a;
+  --sift-shell-hi: #25272b;
+  --sift-shell-lo: #0e0f11;
+  --sift-water: #6fb3a4;
+  --sift-ember: #c2683c;
   --sift-pixel: "Pixelify Sans", "Courier New", monospace;
 
   --md-hue: 255;
-  --md-default-bg-color: #171327;
-  --md-default-bg-color--light: #17132799;
-  --md-default-bg-color--lighter: #1713274d;
-  --md-default-bg-color--lightest: #1713271f;
+  --md-default-bg-color: #101113;
+  --md-default-bg-color--light: #10111399;
+  --md-default-bg-color--lighter: #1011134d;
+  --md-default-bg-color--lightest: #1011131f;
   --md-default-fg-color: var(--sift-ink);
   --md-default-fg-color--light: var(--sift-dim);
-  --md-default-fg-color--lighter: #6d618f;
-  --md-default-fg-color--lightest: #3d345c;
+  --md-default-fg-color--lighter: #5c5e62;
+  --md-default-fg-color--lightest: #2b2d32;
   --md-primary-fg-color: var(--sift-shell);
   --md-primary-fg-color--light: var(--sift-shell-hi);
   --md-primary-fg-color--dark: var(--sift-shell-lo);
-  --md-primary-bg-color: #f0ebfa;
-  --md-primary-bg-color--light: #c2b8d8;
+  --md-primary-bg-color: #d8d4c9;
+  --md-primary-bg-color--light: #929292;
   --md-accent-fg-color: var(--sift-ember);
-  --md-accent-fg-color--transparent: #ff8a4c1f;
+  --md-accent-fg-color--transparent: #c2683c1f;
   --md-accent-bg-color: var(--sift-deep);
   --md-typeset-color: var(--sift-ink);
   --md-typeset-a-color: var(--sift-water);
-  --md-typeset-mark-color: #ff8a4c4d;
+  --md-typeset-mark-color: #c2683c4d;
   --md-typeset-table-color: var(--sift-line);
   --md-code-bg-color: var(--sift-deep);
-  --md-code-fg-color: #d5e6e6;
+  --md-code-fg-color: #c4cbc8;
   --md-code-hl-color: var(--sift-ember);
-  --md-code-hl-color--light: #ff8a4c26;
-  --md-code-hl-keyword-color: #b9a5f0;
+  --md-code-hl-color--light: #c2683c26;
+  --md-code-hl-keyword-color: #a79bc4;
   --md-code-hl-string-color: #9bd3a8;
   --md-code-hl-number-color: #ffab7d;
-  --md-code-hl-function-color: #86c9c6;
-  --md-code-hl-comment-color: #8f85ad;
+  --md-code-hl-function-color: #6fb3a4;
+  --md-code-hl-comment-color: #85868a;
   --md-footer-bg-color: var(--sift-shell-lo);
   --md-footer-bg-color--dark: var(--sift-deep);
 }
@@ -80,178 +74,15 @@
 .md-search__form:hover { background: var(--sift-panel); }
 
 .md-tabs { background: var(--sift-shell-lo); }
-.md-tabs__link { font-size: 0.85rem; opacity: 1; color: #c2b8d8; }
+.md-tabs__link { font-size: 0.85rem; opacity: 1; color: #929292; }
 .md-tabs__item--active .md-tabs__link,
 .md-tabs__link:is(:hover, :focus) { color: #fff; }
 .md-tabs__item--active .md-tabs__link { box-shadow: 0 4px var(--sift-ember); }
 
-/* ---------- Title screen ---------- */
-
-/* On the home page the console is the whole page. The rest of Material's
-   layout stays in the document, unseen, so that moving to other pages works. */
-body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top) { display: none; }
-
-.sift-console {
-  --sift-pixel: "VT323", "Courier New", monospace; /* slim lettering on this page */
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100svh;
-  min-height: 21rem;
-  padding: clamp(0.6rem, 2vw, 1.2rem) clamp(0.6rem, 2vw, 1.4rem) 0;
-  color: #f0ebfa;
-  background: var(--sift-shell);
-  box-shadow: inset 0 3px var(--sift-shell-hi);
-}
-.sift-screen {
-  position: relative;
-  container-type: size;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: linear-gradient(#2b2447, #8276a8 55%, #0f0c1b);
-  border: 8px solid var(--sift-deep);
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px var(--sift-shell-lo), 0 3px 0 2px var(--sift-shell-hi);
-}
-.sift-screen canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-.sift-screen::after { /* scanlines */
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(transparent 0 2px, #0f0c1b2e 2px 4px);
-}
-.sift-title {
-  position: absolute;
-  z-index: 1;
-  left: clamp(0.8rem, 5vw, 4rem);
-  bottom: clamp(0.8rem, 5vh, 2.6rem);
-  font-family: var(--sift-pixel);
-}
-.sift-title :is(h1, p) { margin: 0; }
-.sift-name {
-  font-size: clamp(6rem, 13vw, 9.5rem);
-  font-weight: 400;
-  line-height: 0.72;
-  letter-spacing: 0.02em;
-  color: #f0ebfa;
-  text-shadow: 0 3px #8276a8, 0 6px var(--sift-deep);
-}
-.sift-title .sift-tag { margin: 1.1rem 0 0.9rem; font-size: 1.4rem; line-height: 1.25; text-shadow: 0 2px var(--sift-deep); }
-.sift-menu {
-  width: max-content;
-  min-width: 11rem;
-  margin: 0;
-  padding: 0.35rem;
-  list-style: none;
-  background: var(--sift-deep);
-  border: 3px solid #c2b8d8;
-  box-shadow: 0 0 0 3px var(--sift-deep);
-}
-.sift-menu a {
-  display: block;
-  padding: 0.3rem 0.8rem 0.3rem 1.6rem;
-  font-size: 1.4rem;
-  line-height: 1.1;
-  position: relative;
-}
-.sift-menu a.is-on { color: var(--sift-deep); background: var(--sift-ember); }
-.sift-menu a.is-on::before {
-  content: "";
-  position: absolute;
-  left: 0.6rem;
-  top: calc(50% - 6px);
-  border: solid transparent;
-  border-width: 6px 0 6px 9px;
-  border-left-color: currentcolor;
-}
-
-/* What the caveman says: bare pixel lettering over the scene. The hard dark
-   outline keeps it readable on the water without hiding the animation. */
-.sift-bubble {
-  position: absolute;
-  z-index: 2;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(17.5rem, 100% - 20px);
-  margin: 0;
-  font: 400 26px/1 "VT323", "Courier New", monospace;
-  letter-spacing: 0.03em;
-  text-align: center;
-  text-transform: uppercase;
-  color: #ffe9a8;
-  text-shadow: 1px 0 var(--sift-deep), -1px 0 var(--sift-deep), 0 1px var(--sift-deep), 0 -1px var(--sift-deep),
-    1px 1px var(--sift-deep), -1px 1px var(--sift-deep), 1px -1px var(--sift-deep), -1px -1px var(--sift-deep),
-    0 2px var(--sift-deep), 0 0 6px var(--sift-deep);
-}
-.sift-bubble span:last-child { visibility: hidden; }
-.sift-bubble[hidden] { display: none; }
-.sift-heard { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-
-.sift-pad {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: 0.7rem 0.4rem;
-}
-.sift-pad button { cursor: pointer; color: inherit; font-family: var(--sift-pixel); }
-.sift-pad button:active { transform: translateY(2px); box-shadow: none; }
-.sift-console :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.sift-dpad {
-  position: relative;
-  width: 78px;
-  height: 90px;
-  background:
-    linear-gradient(var(--sift-deep) 0 0) center / 78px 28px no-repeat,
-    linear-gradient(var(--sift-deep) 0 0) center / 28px 78px no-repeat;
-}
-.sift-dpad button { position: absolute; left: 17px; width: 44px; height: 44px; }
-.sift-dpad button:first-child { top: 0; }
-.sift-dpad button:last-child { bottom: 0; }
-.sift-dpad button::before {
-  content: "";
-  position: absolute;
-  left: 15px;
-  top: 14px;
-  border: solid transparent;
-  border-width: 0 7px 9px;
-  border-bottom-color: #a297c1;
-}
-.sift-dpad button:last-child::before { top: auto; bottom: 14px; transform: scaleY(-1); }
-.sift-pill {
-  min-width: 84px;
-  min-height: 44px;
-  font-size: 1.15rem;
-  background: var(--sift-shell-lo);
-  border-radius: 22px;
-  box-shadow: 0 3px var(--sift-deep);
-}
-.sift-pad .sift-a {
-  width: 60px;
-  height: 60px;
-  font-size: 2rem;
-  font-weight: 400;
-  color: var(--sift-deep);
-  background: var(--sift-ember);
-  border-radius: 50%;
-  box-shadow: 0 5px #a8452a;
-}
-
 /* ---------- Page text ---------- */
 
-.md-typeset h1 { color: #f0ebfa; font-weight: 600; font-size: 2.1rem; letter-spacing: 0; }
-.md-typeset h2 { color: #f0ebfa; font-weight: 600; font-size: 1.5rem; letter-spacing: 0; }
+.md-typeset h1 { color: #d8d4c9; font-weight: 600; font-size: 2.1rem; letter-spacing: 0; }
+.md-typeset h2 { color: #d8d4c9; font-weight: 600; font-size: 1.5rem; letter-spacing: 0; }
 .md-typeset h3 { font-weight: 600; font-size: 1.2rem; letter-spacing: 0; }
 .md-typeset h4 { font-weight: 600; font-size: 1rem; letter-spacing: 0; }
 .md-content .md-typeset > :is(p, ul, ol, blockquote),
@@ -276,12 +107,12 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 .md-typeset .md-button--primary {
   color: var(--sift-deep);
   background: var(--sift-ember);
-  box-shadow: 0 -3px var(--sift-ember), 0 3px #a8452a, -3px 0 var(--sift-ember), 3px 0 var(--sift-ember);
+  box-shadow: 0 -3px var(--sift-ember), 0 3px #6e341f, -3px 0 var(--sift-ember), 3px 0 var(--sift-ember);
 }
 .md-typeset .md-button:is(:hover, :focus) {
   color: var(--sift-deep);
-  background: #ffb183;
-  box-shadow: 0 -3px #ffb183, 0 3px #a8452a, -3px 0 #ffb183, 3px 0 #ffb183;
+  background: #d3845c;
+  box-shadow: 0 -3px #d3845c, 0 3px #6e341f, -3px 0 #d3845c, 3px 0 #d3845c;
 }
 
 .md-typeset pre > code { border: 3px solid var(--sift-line); border-radius: 0; }
@@ -292,49 +123,4 @@ body:has([data-console]) :is(.md-header, .md-tabs, .md-main, .md-footer, .md-top
 
 .md-nav__link--active,
 .md-nav__item .md-nav__link--active { color: var(--sift-ember); }
-.md-top { border-radius: 0; font-family: var(--sift-pixel); background: var(--sift-shell); color: #f0ebfa; }
-
-/* On touch screens the menu is only a display: the D-pad selects, A opens */
-@media (pointer: coarse) {
-  .sift-menu { pointer-events: none; }
-}
-.sift-console { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-
-/* Sizes below use cqw and cqh: hundredths of the game screen itself, so the
-   words always fit it whatever the phone or its text size setting. */
-
-@media (max-width: 44.98em) and (orientation: portrait) {
-  /* Title in the sky, menu on the rocks at the bottom */
-  .sift-title { inset: 16px; display: flex; flex-direction: column; align-items: flex-start; }
-  .sift-name { font-size: min(33cqw, 22cqh); }
-  .sift-title .sift-tag {
-    margin-top: min(6cqw, 4cqh);
-    font-size: min(6cqw, 25px);
-    text-shadow: 1px 0 var(--sift-deep), -1px 0 var(--sift-deep), 0 1px var(--sift-deep), 0 -1px var(--sift-deep), 0 0 6px var(--sift-deep);
-  }
-  .sift-menu { margin-top: auto; }
-  .sift-menu a { font-size: 26px; padding-block: 3px; }
-  .sift-bubble { max-width: calc(100% - 16px); font-size: min(7.4cqw, 26px); }
-}
-
-@media (max-height: 34em) and (orientation: landscape) {
-  /* Phones held sideways: controls on both sides of the screen, like a handheld */
-  .sift-console {
-    display: grid;
-    grid-template: 1fr 1fr / auto minmax(0, 1fr) auto;
-    column-gap: 12px;
-    min-height: 0;
-    padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
-  }
-  .sift-screen { grid-area: 1 / 2 / 3 / 3; }
-  .sift-pad { display: contents; }
-  .sift-dpad { grid-area: 1 / 1 / 3 / 2; align-self: center; }
-  .sift-pad .sift-a { grid-area: 1 / 3; place-self: end center; margin-bottom: 12px; }
-  .sift-pill { grid-area: 2 / 3; place-self: start center; margin-top: 12px; }
-  .sift-title { left: 4cqw; bottom: 6cqh; }
-  .sift-name { font-size: min(36cqh, 21cqw); }
-  .sift-title .sift-tag { margin: 7cqh 0 5cqh; font-size: min(8.5cqh, 3.5cqw, 24px); }
-  .sift-menu { min-width: 0; width: min(34cqw, 200px); padding: 4px; }
-  .sift-menu a { padding: 2px 10px 2px 28px; font-size: min(9.5cqh, 25px); line-height: 1; }
-  .sift-bubble { max-width: 56cqw; font-size: min(4.2cqw, 9cqh, 24px); }
-}
+.md-top { border-radius: 0; font-family: var(--sift-pixel); background: var(--sift-shell); color: #d8d4c9; }

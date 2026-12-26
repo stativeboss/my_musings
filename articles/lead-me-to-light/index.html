@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead me to light - Caveman Chronicles</title>
+<link rel="canonical" href="https://stativeboss.github.io/my_musings/articles/lead-me-to-light/">
+<meta name="description" content="Notes on things I found">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="../../assets/images/site_logo_pixel.png">
+<link rel="stylesheet" href="../../assets/console/console.css?v=3a6f4de36c">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-14J28ZM6BT"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("js", new Date()); gtag("config", "G-14J28ZM6BT");</script>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<main class="console" hidden>
+  <div class="screen">
+    <div class="stage"><canvas id="scene" data-sprite="../../assets/images/sift_sprite.png" role="img" aria-label="Pixel art scene"></canvas><div id="ui"></div></div>
+    <p class="help" id="help"></p>
+    <p class="heard" id="heard" role="status"></p>
+  </div>
+  <div class="pad">
+    <div class="dpad"><button type="button" data-k="up" aria-label="Up"></button><button type="button" data-k="left" aria-label="Left"></button><button type="button" data-k="right" aria-label="Right"></button><button type="button" data-k="down" aria-label="Down"></button></div>
+    <div class="ab"><button type="button" data-k="b" aria-label="B, go back">B</button><button type="button" data-k="a" aria-label="A, choose">A</button></div>
+  </div>
+</main>
+<article class="plain" id="plain">
+<h1>Lead me to light</h1>
+<pre>असतो मा सद्गमय ।&#10;तमसो मा ज्योतिर्गमय ।&#10;मृत्योर्माऽमृतं गमय ॥</pre>
+
+<p><b>Sage:</b> This prayer is from the Brihadaranyaka Upanishad.</p>
+
+<p><b>Caveman:</b> What does it ask for?</p>
+
+<p><b>Sage:</b> Lead me from the unreal to the real.</p>
+
+<p><b>Sage:</b> Lead me from darkness to light.</p>
+
+<p><b>Sage:</b> Lead me from death to immortality.</p>
+
+<p><b>Sage:</b> Which one would you ask for first?</p>
+
+<ul><li>The real: Then your path here starts with truth.</li><li>Light: Then your path here starts with knowing.</li><li>Immortality: Then your path here starts with what does not die.</li></ul>
+
+<p><b>Caveman:</b> And then?</p>
+
+<p><b>Sage:</b> Then your article goes on from here.</p>
+
+<h2>Remember</h2>
+<ul><li>Unreal to real. Darkness to light. Death to immortality.</li></ul>
+<p><a href="../../">Caveman Chronicles</a></p>
+
+</article>
+<script type="application/json" id="console-data">{"tagline": "Notes on things I found", "menu": [{"name": "Explore", "opens": "rooms", "says": ["I went looking.", "Come and see."]}, {"name": "Tools", "opens": "tools", "says": ["Things I made.", "Use them."]}], "tools": [{"name": "Orbis", "url": "https://stativeboss.github.io/my_musings/orbis/", "says": ["Vedic birth charts.", "Give date, time, place.", "Get a PDF to read."]}], "rooms": [{"id": "forest", "name": "In search of Truth", "light": 1.1, "keepers": ["caveman", "sage"], "says": ["Sit by the river.", "Upanishads and philosophy."]}, {"id": "cinema", "name": "Cinema", "light": 1.3, "keepers": ["caveman", "hero"], "says": ["Lights off. Phones silent.", "Movie reviews."]}, {"id": "lab", "name": "Chip lab", "light": 1.4, "keepers": ["caveman", "detective", "floppy"], "says": ["Let's find the bug.", "Design verification."]}, {"id": "dungeon", "name": "Exam dungeon", "light": 1.2, "keepers": ["caveman", "monkey"], "says": ["Solve it to get out.", "JEE preparation."]}, {"id": "chaturanga", "name": "Chaturanga", "light": 1.6, "keepers": ["caveman", "king"], "says": ["Your move.", "Chess."]}], "characters": {"caveman": "Caveman", "sage": "Sage", "hero": "Hero", "detective": "Detective", "floppy": "Floppy", "monkey": "Monkey", "king": "King"}, "title": "Caveman Chronicles", "articles": [{"title": "How high does it go?", "room": "dungeon", "tag": "Sample", "cast": ["caveman", "monkey"], "url": "articles/how-high-does-it-go/", "scene": "articles/how-high-does-it-go/scene.json?v=63588bcb0e"}, {"title": "Lead me to light", "room": "forest", "tag": "Sample", "cast": ["caveman", "sage"], "url": "articles/lead-me-to-light/", "scene": "articles/lead-me-to-light/scene.json?v=4b178c14d8", "steps": [{"t": "show", "kind": "verse", "title": "", "body": ["असतो मा सद्गमय ।", "तमसो मा ज्योतिर्गमय ।", "मृत्योर्माऽमृतं गमय ॥"]}, {"t": "line", "who": "sage", "mood": null, "text": "This prayer is from the Brihadaranyaka Upanishad."}, {"t": "line", "who": "caveman", "mood": null, "text": "What does it ask for?"}, {"t": "line", "who": "sage", "mood": null, "text": "Lead me from the unreal to the real."}, {"t": "line", "who": "sage", "mood": null, "text": "Lead me from darkness to light."}, {"t": "line", "who": "sage", "mood": null, "text": "Lead me from death to immortality."}, {"t": "ask", "who": "sage", "text": "Which one would you ask for first?", "opts": [{"right": true, "text": "The real", "reply": "Then your path here starts with truth."}, {"right": true, "text": "Light", "reply": "Then your path here starts with knowing."}, {"right": true, "text": "Immortality", "reply": "Then your path here starts with what does not die."}]}, {"t": "line", "who": "caveman", "mood": null, "text": "And then?"}, {"t": "line", "who": "sage", "mood": null, "text": "Then your article goes on from here."}], "keep": ["Unreal to real. Darkness to light. Death to immortality."]}, {"title": "Sync vs async resets", "room": "lab", "tag": "Old draft", "cast": ["caveman", "detective", "floppy"], "url": "articles/sync-vs-async-resets/", "scene": "articles/sync-vs-async-resets/scene.json?v=6d4f7c5f7b"}, {"title": "The next film you review", "room": "cinema", "tag": "Sample", "cast": ["caveman", "hero"], "url": "articles/the-next-film-you-review/", "scene": "articles/the-next-film-you-review/scene.json?v=0aa255c2b5"}, {"title": "White to move", "room": "chaturanga", "tag": "Sample", "cast": ["caveman", "king"], "url": "articles/white-to-move/", "scene": "articles/white-to-move/scene.json?v=79d1451dcf"}], "article": "articles/lead-me-to-light/", "base": "../../"}</script>
+
+<script src="../../assets/console/home.js?v=e8393b3491"></script>
+
+<script src="../../assets/console/rooms.js?v=3a8f62fa41"></script>
+
+<script src="../../assets/console/console.js?v=df431493a4"></script>
+
+</body>
+</html>

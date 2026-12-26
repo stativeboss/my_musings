@@ -1,29 +1,28 @@
-/* Title-screen scene: a rainy gorge drawn pixel by pixel, then animated the
-   way 16-bit games did it. The picture is drawn once. After that only the
-   colours of the water, fire and pool pixels rotate (colour cycling), plus rain.
+/* The home picture: a rainy gorge at night, drawn pixel by pixel. The picture is drawn
+   once. After that only the colours of the water, fire and pool rotate, plus rain.
    Nothing here is loaded from elsewhere except the caveman sprite. */
-(function () {
+const Home = (() => {
   "use strict";
 
-  var W = 640, H = 280, FALL = 405, LEDGE = 176, FPS = 12;
+  var W = 640, H = 280, FALL = 405, LEDGE = 176;
   var RIGHT = 566; // world column that sits at the right edge of the screen
   var BASE = 220;  // lowest row on wide screens; tall phone screens show more
   var UP = 120;    // extra rows above row 0, for tall screens
   var ROWS = H + UP;
 
   // Colour ramps, dark to light
-  var SKY = ["#2b2447", "#3a3160", "#4d4278", "#655890", "#8276a8", "#a297c1", "#c2b8d8"];
-  var FAR = ["#453b68", "#544a7a", "#655b8c", "#786f9e", "#8d85b0"];
-  var MID = ["#221c39", "#2e2749", "#3d345c", "#4f4570", "#655a87"];
-  var NEAR = ["#0f0c1b", "#171327", "#211b36", "#2e2647", "#3f355c"];
-  var LEAF = ["#0c1420", "#12222c", "#19343a", "#25494a", "#38645e", "#558479"];
-  var PINE = ["#1d2440", "#26344f", "#33485f", "#476073"];
-  var CAVE = ["#1a1020", "#2c1826", "#46242c", "#6b3833", "#93513a", "#bd7346"];
+  var SKY = ["#08090b", "#0b0d10", "#101316", "#15191d", "#1c2125", "#252b2f", "#30373c"];
+  var FAR = ["#121518", "#171b1f", "#1e2327", "#262c31", "#30373d"];
+  var MID = ["#0b0d0f", "#101316", "#16191d", "#1e2226", "#292e33"];
+  var NEAR = ["#050607", "#08090b", "#0d0f11", "#131619", "#1c2024"];
+  var LEAF = ["#060908", "#090f0d", "#0d1714", "#13211c", "#1b2e27", "#283f35"];
+  var PINE = ["#0a0f10", "#0f1617", "#151f20", "#1e2a2a"];
+  var CAVE = ["#120a08", "#21120d", "#3a1e15", "#633321", "#8f5131", "#c07c45"];
   // Rotating ramps
-  var WATER = ["#5f8fa8", "#6ea3b4", "#86bac2", "#a5d2d2", "#c9e8e2", "#a5d2d2", "#86bac2", "#6ea3b4"];
-  var POOL = ["#22354f", "#294463", "#345a75", "#4a7a8c", "#6ea3b4", "#4a7a8c", "#345a75", "#294463"];
+  var WATER = ["#33424a", "#3d4e57", "#4c5f68", "#62767e", "#84979c", "#62767e", "#4c5f68", "#3d4e57"];
+  var POOL = ["#0e1519", "#131c21", "#19252b", "#24333a", "#3d4e57", "#24333a", "#19252b", "#131c21"];
   var FIRE = ["#ffe9a8", "#ffc65a", "#ff9238", "#f25a24", "#b8344a", "#f25a24", "#ff9238", "#ffc65a"];
-  var GLOW = ["#46242c", "#4e2830", "#5c3032", "#6b3833", "#7a4236", "#6b3833", "#5c3032", "#4e2830"];
+  var GLOW = ["#3a1e15", "#432319", "#51291b", "#633321", "#734028", "#633321", "#51291b", "#432319"];
 
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -142,7 +141,7 @@
     for (y = 184; y < H; y++) for (x = FALL - 130; x < FALL + 130; x++)
       cycle(x, y, 1, noise(x / 9, y / 1.4) * 14 + y * 0.8 + Math.abs(x - FALL) / 9);
     // Spray where the water lands
-    var spray = rgbs(["#8fb9c4", "#c9e8e2"]);
+    var spray = rgbs(["#5b6d75", "#93a5a9"]);
     for (i = 0; i < 420; i++) {
       var sx = (hash(i, 40) + hash(i, 41) - 1) * 46, sy = hash(i, 42) * hash(i, 43) * 20;
       put(FALL + sx, 188 - sy, spray[i & 1]);
@@ -174,7 +173,7 @@
       bush(Math.floor(hash(i, 94) * W), Math.floor(226 + i / 260 * 58), 6 + hash(i, 95) * 7, 0.36 - i / 1300);
 
     // The cave: an arch cut into the ledge wall, lit by the fire inside
-    var fx = FALL + 57, cx = FALL + 97, cave = rgbs(CAVE), rim = rgbs(["#17111f", "#2e2647", "#4a3a5c", "#6d5570"]);
+    var fx = FALL + 57, cx = FALL + 97, cave = rgbs(CAVE), rim = rgbs(["#0a0b0c", "#1a1d20", "#2c3034", "#454a4e"]);
     function arch(px) { // height of the cave roof at this column
       var u = Math.abs(px - cx) / 59;
       if (u >= 1) return LEDGE + 1;
@@ -211,7 +210,7 @@
     }
 
     // Campfire
-    var log = rgb("#4a2c34");
+    var log = rgb("#3a221c");
     for (y = 0; y < 17; y++) {
       var fw = y < 5 ? 4 + y * 0.4 : (17 - y) * 0.5;
       for (x = -Math.floor(fw); x <= fw; x++)
@@ -237,171 +236,5 @@
     }
   }
 
-  var world = null, spriteReady = null, stop = null;
-
-  function mount() {
-    if (stop) { stop(); stop = null; }
-    var root = document.querySelector("[data-console]");
-    if (!root) return;
-
-    var canvas = root.querySelector("canvas"), g = canvas.getContext("2d");
-    if (!world) {
-      world = build();
-      spriteReady = new Promise(function (done) {
-        var im = new Image();
-        im.onload = function () { 
-          world.head = { x: world.fx + 9 + 12, y: LEDGE + 1 - im.height + 8 };
-          stamp(world, im, world.fx + 9, LEDGE + 1 - im.height);
-          done();
-        };
-        im.onerror = done; // the scene still works without the sprite
-        im.src = canvas.dataset.sprite;
-      });
-    }
-
-    var sets = [WATER, POOL, FIRE, GLOW].map(rgbs), speed = [1, 0.34, 0.6, 0.4];
-    var frame = 0, left = 0, top = 0, out = null, drops = [];
-    var still = matchMedia("(prefers-reduced-motion: reduce)");
-    var paused = still.matches, visible = true, timer = 0;
-
-    function size() {
-      var w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      // Pixel size: 2 or more on most screens. Short screens get smaller pixels,
-      // matched to the device's own, so that the whole scene still shows.
-      var fine = window.devicePixelRatio || 1;
-      var s = Math.max(w / 460, h / ROWS, Math.min(2, h / 200));
-      s = s >= 2 ? Math.ceil(s) : Math.ceil(s * fine) / fine;
-      canvas.width = Math.min(W, Math.ceil(w / s));
-      canvas.height = Math.min(ROWS, Math.ceil(h / s));
-      left = Math.max(0, Math.min(W - canvas.width, RIGHT - (canvas.width < 220 ? 24 : 0) - canvas.width));
-      // tall screens gain rows both above and below the usual view
-      var bottom = Math.min(H, BASE + Math.max(0, canvas.height - BASE) * 0.45);
-      if (canvas.width < 220) bottom = Math.max(LEDGE + 60, bottom); // keep the cave clear of the menu
-      top = Math.max(-UP, Math.floor(bottom) - canvas.height);
-      out = g.createImageData(canvas.width, canvas.height);
-      drops = [];
-      for (var i = 0; i < canvas.width * canvas.height / 420; i++)
-        drops.push([Math.floor(hash(i, 200) * canvas.width), hash(i, 201) * canvas.height, 5 + Math.floor(hash(i, 202) * 7), 7 + hash(i, 203) * 5]);
-      draw();
-    }
-
-    function draw() {
-      if (!out) return;
-      var w = canvas.width, h = canvas.height, px = out.data, x, y, o;
-      for (y = 0; y < h; y++) {
-        var from = ((y + top + UP) * W + left);
-        px.set(world.img.subarray(from * 4, (from + w) * 4), y * w * 4);
-        for (x = 0; x < w; x++) {
-          var c = world.cyc[from + x];
-          if (!c) continue;
-          var set = (c - 1) >> 3, step = Math.floor(frame * speed[set]);
-          var col = sets[set][((c - 1) + step) & 7];
-          o = (y * w + x) * 4;
-          px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = 255;
-        }
-      }
-      for (var i = 0; i < drops.length; i++) {
-        var d = drops[i], y0 = Math.floor((d[1] + frame * d[3]) % (h + 12)) - 12;
-        for (var k = 0; k < d[2]; k++) {
-          y = y0 + k;
-          if (y < 0 || y >= h || world.dry[(y + top + UP) * W + left + d[0]]) continue;
-          o = (y * w + d[0]) * 4;
-          px[o] += 26; px[o + 1] += 28; px[o + 2] += 38;
-        }
-      }
-      g.putImageData(out, 0, 0);
-    }
-
-    function run() {
-      clearInterval(timer);
-      if (!paused && visible && !document.hidden)
-        timer = setInterval(function () { frame++; draw(); }, 1000 / FPS);
-    }
-
-    // Start the picture first, so that nothing below can leave the screen blank
-    var ro = new ResizeObserver(function () { size(); place(); });
-    var io = new IntersectionObserver(function (e) {
-      visible = e[e.length - 1].isIntersecting; run();
-    });
-    var words = new ResizeObserver(function () { place(); });
-    ro.observe(canvas); io.observe(canvas);
-    document.addEventListener("visibilitychange", run);
-    var typer = 0; // the timer that types a line or waits for the next one
-    var gone = false;
-    stop = function () {
-      gone = true; clearTimeout(typer);
-      clearInterval(timer); ro.disconnect(); io.disconnect(); words.disconnect();
-      document.removeEventListener("visibilitychange", run);
-    };
-    size(); run();
-    spriteReady.then(draw);
-
-    // Console controls
-    var pause = root.querySelector("[data-pause]");
-    function label() {
-      pause.textContent = paused ? "Play" : "Pause";
-      pause.setAttribute("aria-label", paused ? "Play the animation" : "Pause the animation");
-      root.classList.toggle("is-paused", paused);
-    }
-    pause.onclick = function () { paused = !paused; label(); run(); };
-    var items = Array.prototype.slice.call(root.querySelectorAll(".sift-menu a")), at = 0;
-    var bubble = root.querySelector(".sift-bubble"), heard = root.querySelector(".sift-heard");
-
-    function place() { // his words sit above his head
-      if (!bubble || bubble.hidden || !world.head) return;
-      var s = canvas.clientWidth / canvas.width, box = canvas.clientWidth;
-      var hx = (world.head.x - left) * s, hy = (world.head.y - top) * s;
-      var bx = Math.max(10, Math.min(box - bubble.offsetWidth - 10, hx - bubble.offsetWidth / 2));
-      bubble.style.left = bx + "px";
-      bubble.style.top = Math.max(6, hy - bubble.offsetHeight - 4 * s) + "px";
-    }
-    // Types one line, holds it, then moves to the next. The last line stays.
-    function say(lines, k) {
-      if (!bubble) return;
-      clearTimeout(typer);
-      var text = lines[k], a = bubble.children[0], b = bubble.children[1];
-      var n = still.matches ? text.length : 0;
-      bubble.hidden = false;
-      (function step() { // the rest is laid out but unseen, so the lines do not jump
-        a.textContent = text.slice(0, n);
-        b.textContent = text.slice(n);
-        if (n++ < text.length) typer = setTimeout(step, 32);
-        else if (k + 1 < lines.length) typer = setTimeout(function () { say(lines, k + 1); }, 1800);
-      })();
-    }
-
-    function select(n) {
-      var next = (n + items.length) % items.length;
-      if (next === at && !bubble.hidden) return;
-      at = next;
-      var lines = (items[at].dataset.says || "").split("|");
-      if (heard) heard.textContent = lines.join(" ");
-      say(lines, 0);
-      items.forEach(function (a, i) { a.classList.toggle("is-on", i === at); });
-    }
-    items.forEach(function (a, i) {
-      a.onfocus = a.onmouseenter = function () { select(i); };
-      a.onkeydown = function (e) {
-        var by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-        if (by) { e.preventDefault(); e.stopPropagation(); select(at + by); items[at].focus(); }
-      };
-    });
-    root.querySelectorAll("[data-move]").forEach(function (b) {
-      b.onclick = function () { select(at + Number(b.dataset.move)); };
-    });
-    root.querySelector("[data-open]").onclick = function () { items[at].click(); };
-
-    label();
-    items[0].classList.add("is-on");
-    spriteReady.then(function () { // the first lines wait until he is on screen
-      if (!gone) select(at);
-    });
-    // The words change size when a line changes or their font arrives late
-    if (bubble) words.observe(bubble);
-  }
-
-  // Material swaps pages without a reload, so set up again after each one
-  if (window.document$) window.document$.subscribe(mount);
-  else document.addEventListener("DOMContentLoaded", mount);
+  return { W, H, UP, ROWS, BASE, RIGHT, LEDGE, build, stamp, sets: [WATER, POOL, FIRE, GLOW].map(rgbs), speed: [1, 0.34, 0.6, 0.4] };
 })();

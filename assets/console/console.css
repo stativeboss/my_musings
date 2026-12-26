@@ -1,0 +1,162 @@
+/* The console and everything on its screen. Sizes in cqw and cqh are hundredths of the
+   game screen itself, so the words fit it whatever the phone. */
+@font-face { font-family: "VT323"; font-display: swap; src: url("../fonts/vt323.woff2") format("woff2"); }
+:root {
+  color-scheme: dark;
+  --ink: #cbc7bc; --dim: #929292; --line: #44474d; --panel: #151619; --deep: #08080a;
+  --shell: #0e0f11; --hi: #25272b; --lo: #1a1c1f; --ember: #c2683c; --gold: #d3b878; --edge: #77766f; --teal: #58ab97; --red: #cc5f6a;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; background: var(--shell); }
+html { font-synthesis: none; font-variant-ligatures: none; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, p, ul, pre, figure { margin: 0; padding: 0; font-weight: 400; }
+ul { list-style: none; }
+.outline { text-shadow: 1px 0 var(--deep), -1px 0 var(--deep), 0 1px var(--deep), 0 -1px var(--deep), 1px 1px var(--deep), -1px 1px var(--deep), 0 2px var(--deep), 0 0 6px var(--deep); }
+
+.console {
+  display: flex; flex-direction: column; height: 100%; padding: 10px 10px 0;
+  font: 400 24px/1.05 "VT323", "Courier New", monospace; font-variant-ligatures: none; color: var(--ink); background: var(--shell); box-shadow: inset 0 3px var(--hi);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.screen { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; background: var(--deep); border: 8px solid var(--deep); border-radius: 10px; box-shadow: 0 0 0 2px var(--lo), 0 3px 0 2px var(--hi); }
+.stage { position: relative; container-type: size; flex: 1; min-height: 0; overflow: hidden; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.screen::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, #08080a30 2px 4px); }
+#ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; } /* the screen is only a display */
+
+.help { flex: none; display: flex; align-items: center; justify-content: center; gap: min(16px, 3vw); height: 34px; padding-top: 4px; white-space: nowrap; font-size: min(21px, 5.3vw); line-height: 1; background: var(--deep); }
+.help span { display: flex; align-items: center; gap: 5px; }
+.help svg { width: 20px; height: 20px; flex: none; fill: var(--edge); }
+.help b { width: 20px; height: 20px; border-radius: 50%; font-weight: 400; font-size: 19px; line-height: 20px; text-align: center; background: var(--hi); }
+.help b.a { color: var(--deep); background: var(--ember); }
+.help i, .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.pad { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 560px; margin: 0 auto; padding: 14px 6px; }
+.pad button { touch-action: none; }
+.dpad { position: relative; width: 132px; height: 132px; flex: none; background: linear-gradient(#212327 0 0) center / 132px 44px no-repeat, linear-gradient(#212327 0 0) center / 44px 132px no-repeat; }
+.dpad button { position: absolute; width: 44px; height: 44px; }
+.dpad button::before { content: ""; position: absolute; left: 14px; top: 16px; border: solid transparent; border-width: 0 8px 11px; border-bottom-color: #85868a; }
+.dpad button:active::before { border-bottom-color: var(--ember); }
+.dpad [data-k=up] { left: 44px; top: 0; }
+.dpad [data-k=down] { left: 44px; bottom: 0; transform: rotate(180deg); }
+.dpad [data-k=left] { left: 0; top: 44px; transform: rotate(-90deg); }
+.dpad [data-k=right] { right: 0; top: 44px; transform: rotate(90deg); }
+.ab { position: relative; width: 132px; height: 116px; flex: none; }
+.ab button { position: absolute; width: 62px; height: 62px; border-radius: 50%; font-size: 34px; }
+.ab [data-k=a] { right: 0; top: 0; color: var(--deep); background: var(--ember); box-shadow: 0 5px #6e341f; }
+.ab [data-k=b] { left: 0; bottom: 0; background: #2b2d32; box-shadow: 0 5px var(--deep); }
+.ab button:active { transform: translateY(3px); box-shadow: none; }
+:focus-visible { outline: 3px solid #cbc7bc; outline-offset: 2px; }
+
+.name { position: absolute; left: 16px; top: 14px; right: 10px; }
+.name h1 { font-size: min(22cqw, 15cqh, 96px); line-height: .78; text-shadow: 0 3px #55575a, 0 6px var(--deep); }
+.name h2 { font-size: min(18cqw, 13cqh, 84px); line-height: .8; }
+.name h1 + p { margin-top: 12px; font-size: min(6.6cqw, 26px); }
+.room { left: 8px; right: 8px; top: 14px; text-align: center; }
+.room h2 { font-size: min(13cqw, 11cqh, 62px); line-height: .9; }
+.room h2.long { font-size: min(11.4cqw, 11cqh, 56px); }
+.say, .say2 { text-transform: uppercase; color: var(--gold); font-size: min(6.6cqw, 27px); line-height: 1; letter-spacing: .03em; text-align: center; }
+.say { position: absolute; width: max-content; max-width: calc(100% - 20px); }
+.say2 { margin-top: 6px; }
+#say i { font-style: normal; visibility: hidden; }
+
+.box { background: var(--deep); border: 3px solid var(--edge); box-shadow: 0 0 0 3px var(--deep); padding: 6px; }
+.low { position: absolute; left: 12px; bottom: 12px; min-width: 214px; }
+.low.fill { right: 12px; top: var(--floor); bottom: 9px; display: flex; flex-direction: column; }
+.low:not(.fill) { display: flex; flex-direction: column; max-height: min(35cqh, 200px); }
+.above::before, .below::after { content: ""; position: absolute; z-index: 1; right: 8px; border: solid transparent; }
+.above::before { top: -13px; border-width: 0 8px 10px; border-bottom-color: var(--ember); } .below::after { bottom: -13px; border-width: 10px 8px 0; border-top-color: var(--ember); }
+.menu { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.menu li { position: relative; flex: 0 1 40px; min-height: min(26px, 6cqh); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px 0 30px; font-size: 26px; line-height: 1; }
+.menu li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu small { flex: none; margin-left: auto; font-size: 21px; color: var(--dim); }
+.menu .on, .menu .on small { color: var(--deep); } .menu .on { background: var(--ember); }
+.menu .on::before { content: ""; position: absolute; left: 11px; top: calc(50% - 6px); border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: currentcolor; }
+[data-view=room] .menu li { flex: none; min-height: 40px; padding-block: 5px; } [data-view=room] .menu li span { white-space: normal; }
+.star { flex: none; width: 20px; height: 20px; fill: var(--gold); shape-rendering: crispEdges; } .on .star { fill: var(--deep); }
+h2 .star { width: .6em; height: .6em; }
+.ask { flex: none; padding: 4px 6px 7px; color: var(--gold); text-transform: uppercase; }
+.keep { flex: 0 1 auto; min-height: 0; padding: 0 6px 6px; font-size: min(21px, 5.6cqw); line-height: 1; }
+.keep li, .body li { position: relative; padding-left: 14px; margin-bottom: 4px; }
+.keep li::before, .body li::before { content: ""; position: absolute; left: 1px; top: .38em; width: 6px; height: 6px; background: var(--ember); }
+[data-view=end] .low.fill { top: auto; max-height: calc(100cqh - 80px); }
+[data-view=end] .menu li { flex-basis: 34px; }
+
+.talk { padding: 12px 12px 8px; }
+.who { position: absolute; left: 10px; top: -15px; padding: 2px 10px; line-height: 1; color: var(--deep); background: var(--gold); box-shadow: 0 0 0 3px var(--deep); }
+.talk #say { flex: none; font-size: min(27px, 5.7cqh); line-height: 1.05; }
+.talk .menu { margin: 6px -6px 0; }
+.talk .menu li { flex-basis: 34px; min-height: 19px; font-size: min(26px, 5.4cqh); }
+.more { position: absolute; right: 12px; bottom: 10px; border: solid transparent; border-width: 11px 8px 0; border-top-color: var(--ember); animation: nod 1s steps(2) infinite; }
+.more[hidden] { display: none; }
+@keyframes nod { 50% { transform: translateY(-4px); } }
+
+.show { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: min(100cqw - 16px, 520px); max-height: calc(var(--floor) - 34px); display: flex; flex-direction: column; align-items: center; padding: 7px 10px; background: var(--deep); border: 3px solid var(--line); overflow: hidden; }
+.show p, figure p { width: 100%; color: var(--gold); font-size: 20px; line-height: 1; margin-bottom: 4px; }
+.show.wave { max-height: var(--air); }
+.show.calc, .show.verse, .show.board { width: max-content; max-width: calc(100cqw - 16px); }
+.wave svg { display: block; width: 100%; flex: 0 1 auto; min-height: 0; font: 18px "VT323", monospace; fill: var(--dim); }
+.wave path { fill: none; stroke-width: 2; } .clk { stroke: var(--dim); } .sig { stroke: var(--teal); } .bad { stroke: var(--red); } .wave .edge { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+pre { font: inherit; font-variant-ligatures: none; } pre b { font-weight: 400; color: var(--ember); }
+pre.code { font-size: min(21px, 5.6cqw, 7.4cqh); line-height: 1; }
+pre.calc { font-size: min(27px, 7cqw, 8cqh); line-height: 1.1; color: var(--teal); }
+pre.verse { font: min(24px, 6cqw, 7.4cqh)/1.45 "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", sans-serif; color: var(--gold); text-align: center; }
+.show svg.board { width: min(100cqw - 198px, var(--floor) - 84px, 340px); }
+svg.board { display: block; aspect-ratio: 1; shape-rendering: crispEdges; }
+.light { fill: #7d776b; } .dark { fill: #4b463d; } .white { fill: #ddd6c4; stroke: #26221c; stroke-width: .5; paint-order: stroke; } .black { fill: #0a090c; }
+
+.full { position: absolute; inset: 8px; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+.full h2 { flex: none; padding: 2px 4px 8px; text-align: center; color: var(--gold); font-size: 30px; line-height: 1; }
+.body { flex: 1; min-height: 0; overflow-y: hidden; padding: 0 6px; display: block; font-size: 23px; line-height: 1.12; }
+.body > * { margin-bottom: 10px; } .body p b { font-weight: 400; color: var(--gold); } .body h3 { font-size: 26px; color: var(--ember); }
+figure { padding: 8px; background: var(--panel); } figure svg { max-width: 420px; } figure svg.board { width: 200px; }
+
+/* a list of articles, on the cave wall */
+[data-view=room] .low.fill { top: calc(min(13cqw, 11cqh, 62px) + 56px); bottom: auto; max-height: calc(100cqh - min(13cqw, 11cqh, 62px) - 68px); }
+/* the dungeon keeps its top right corner free for the pulley */
+[data-room=dungeon] .show { left: 8px; transform: none; max-width: calc(100cqw - 14px - 26 * var(--dot)); }
+[data-room=dungeon] pre.calc { font-size: min(27px, 5.8cqw, 8cqh); }
+[data-room=dungeon] .room h2 { font-size: min(11.2cqw, 11cqh, 62px); } [data-room=dungeon][data-view=end] .room h2 { font-size: min(9.6cqw, 11cqh, 62px); }
+
+@container (min-aspect-ratio: 1/1) {
+  .name h1 { font-size: min(21cqh, 11cqw); } .name:not(.room) h2 { font-size: min(21cqh, 12.5cqw); }
+  .name:not(.room) { left: 4cqw; } .low { left: 4cqw; bottom: 5cqh; }
+  .menu li { font-size: min(28px, 9.4cqh); } .menu small { font-size: min(22px, 8cqh); }
+  .room { left: 59cqw; right: 6px; top: 10px; } .room h2 { font-size: min(7cqw, 14cqh, 62px); } .room h2.long { font-size: min(4.9cqw, 14cqh, 56px); } .say2 { font-size: min(3.3cqw, 8.4cqh, 26px); white-space: nowrap; }
+  .say { font-size: min(4.2cqw, 9cqh, 27px); max-width: 54cqw; }
+  [data-view] .low.fill { min-width: 0; left: 3cqw; right: auto; width: min(54cqw, 480px); top: auto; bottom: 5cqh; max-height: 90cqh; }
+  [data-view=scene] .low.fill { left: max(8px, 50cqw - 380px); width: min(100cqw - 16px, 760px); top: var(--floor); bottom: 8px; max-height: none; }
+  .show { left: auto; right: 8px; transform: none; width: min(50cqw, 620px); max-height: calc(var(--floor) - 24px); } .show.wave { max-height: calc(var(--floor) - 24px); }
+  .show svg.board { width: min(44cqw, var(--floor) - 66px); } .show pre.code { font-size: min(24px, 5.3cqh, 3.3cqw); }
+  [data-room=dungeon] .room { right: calc(24 * var(--dot)); } [data-room=dungeon] .room h2 { font-size: min(5.4cqw, 14cqh, 62px); } [data-room=dungeon] .say2 { font-size: min(3cqw, 8.4cqh, 26px); }
+  [data-room=dungeon] .show { left: auto; right: calc(44 * var(--dot)); max-width: calc(100cqw - 72 * var(--dot)); }
+  [data-room=dungeon] pre.calc { font-size: min(27px, 4.7cqw, 8cqh); }
+  [data-view=room] .low.fill { top: 5cqh; bottom: auto; }
+  .talk #say { font-size: min(28px, 8.6cqh); }
+  .talk .menu li { font-size: min(26px, 7.4cqh); }
+}
+@container (max-height: 340px) and (min-aspect-ratio: 1/1) {
+  .name h1 + p { display: none; } .low:not(.fill) { max-height: 46cqh; }
+  .talk { padding: 9px 10px 4px; } .talk .menu { margin-top: 1px; } .talk .menu li { font-size: min(21px, 6.6cqh); } .talk #say { font-size: min(22px, 7.2cqh); line-height: 1; } .who { font-size: 20px; top: -14px; }
+  [data-view=rooms] .menu small { display: none; } .menu li { padding: 0 6px 0 24px; font-size: min(26px, 6.2cqw); } .star { width: 16px; } .menu .on::before { left: 8px; } .menu li { min-height: 20px; }
+  .show { padding: 3px 8px; }  .talk .menu li { flex-basis: 24px; min-height: 13px; }
+  .show p { font-size: 18px; margin-bottom: 1px; } .ask { font-size: 21px; padding-block: 1px 4px; }
+  .keep { font-size: 18px; } [data-view=end] .menu li { flex-basis: 28px; }
+}
+@container (max-height: 370px) and (max-aspect-ratio: 1/1) { .name h1 + p { display: none; } }
+@media (max-height: 34em) and (orientation: landscape) {
+  .console { display: grid; grid-template: 1fr / auto minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 12px; }
+  .screen { grid-area: 1 / 2; } .pad { display: contents; }
+  .dpad { grid-area: 1 / 1; align-self: center; } .ab { grid-area: 1 / 3; align-self: center; width: 116px; }
+}
+@media (prefers-reduced-motion: reduce) { .more { animation: none; } }
+
+/* The plain words of the page. The console replaces them as soon as it starts. */
+.plain { max-width: 40rem; height: 100%; margin: 0 auto; padding: 24px 16px; overflow-y: auto; font: 18px/1.5 system-ui, sans-serif; color: var(--ink); }
+.plain a { color: var(--gold); }
+.plain pre { overflow-x: auto; margin: 16px 0; padding: 10px; font: 15px/1.3 monospace; background: var(--panel); color: var(--ink); text-align: left; }
+.plain p, .plain ul { margin: 0 0 12px; }
+[hidden] { display: none !important; }
+.js .plain { visibility: hidden; }

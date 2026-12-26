@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync vs async resets - Caveman Chronicles</title>
+<link rel="canonical" href="https://stativeboss.github.io/my_musings/articles/sync-vs-async-resets/">
+<meta name="description" content="Notes on things I found">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="../../assets/images/site_logo_pixel.png">
+<link rel="stylesheet" href="../../assets/console/console.css?v=3a6f4de36c">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-14J28ZM6BT"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("js", new Date()); gtag("config", "G-14J28ZM6BT");</script>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<main class="console" hidden>
+  <div class="screen">
+    <div class="stage"><canvas id="scene" data-sprite="../../assets/images/sift_sprite.png" role="img" aria-label="Pixel art scene"></canvas><div id="ui"></div></div>
+    <p class="help" id="help"></p>
+    <p class="heard" id="heard" role="status"></p>
+  </div>
+  <div class="pad">
+    <div class="dpad"><button type="button" data-k="up" aria-label="Up"></button><button type="button" data-k="left" aria-label="Left"></button><button type="button" data-k="right" aria-label="Right"></button><button type="button" data-k="down" aria-label="Down"></button></div>
+    <div class="ab"><button type="button" data-k="b" aria-label="B, go back">B</button><button type="button" data-k="a" aria-label="A, choose">A</button></div>
+  </div>
+</main>
+<article class="plain" id="plain">
+<h1>Sync vs async resets</h1>
+<p><b>Caveman:</b> Why do we need a reset?</p>
+
+<p><b>Floppy:</b> Beep, woof! When I power up, nobody knows if I hold a 0 or a 1.</p>
+
+<p><b>Detective:</b> A reset puts every flip-flop in a known starting state.</p>
+
+<p><b>Floppy:</b> Now I know. I am 0.</p>
+
+<p><b>Caveman:</b> When does the reset happen?</p>
+
+<p><b>Detective:</b> That is the choice. There are two kinds.</p>
+
+<p><b>Detective:</b> In these pictures, the reset is on while rst_n is low.</p>
+
+<p>Synchronous reset</p>
+<pre>clk   __--__--__--__--__--&#10;rst_n ----_---________----&#10;q     ----------________--</pre>
+
+<p><b>Detective:</b> A synchronous reset is like any other input. It is read only at the next clock edge.</p>
+
+<p><b>Floppy:</b> I change only when the clock ticks.</p>
+
+<p><b>Detective:</b> See the short dip near the start? It falls between two edges, so it is ignored.</p>
+
+<p><b>Detective:</b> That makes it predictable, and timing checks are easy.</p>
+
+<p><b>Caveman:</b> Then why not always use that one?</p>
+
+<p><b>Detective:</b> It can&#x27;t work when the clock isn&#x27;t running yet.</p>
+
+<p>Asynchronous reset</p>
+<pre>clk   __--__--__--__--__--&#10;rst_n --------____--------&#10;q     --------______------</pre>
+
+<p><b>Detective:</b> An asynchronous reset doesn&#x27;t wait for the clock.</p>
+
+<p><b>Floppy:</b> It hits me and I drop to 0 at once.</p>
+
+<p><b>Detective:</b> Going into reset is fine. Coming out is the risky part.</p>
+
+<p><b>Detective:</b> Say the reset lets go right on a clock edge.</p>
+
+<p><b>Detective:</b> What does Floppy do?</p>
+
+<ul><li>Stays at 0: It might. But you can&#x27;t count on it.</li><li>Takes the new value: It might. But you can&#x27;t count on it.</li><li>Nobody can tell: Right. It is asked to do two things at once.</li></ul>
+
+<p>Released at the clock edge</p>
+<pre>clk   __--__--__--__--__--&#10;rst_n ----__________------&#10;q     ----__________??????</pre>
+
+<p><b>Floppy:</b> Let go of my 0? Or read my input? I can&#x27;t settle!</p>
+
+<p><b>Detective:</b> This is metastability. Floppy may land on 0 or 1, or take very long to decide.</p>
+
+<p><b>Detective:</b> Timing tools flag it as a setup or hold violation.</p>
+
+<p><b>Caveman:</b> Is that the only danger?</p>
+
+<p>One short glitch</p>
+<pre>clk   __--__--__--__--__--&#10;rst_n --------_-----------&#10;q     --------__----------</pre>
+
+<p><b>Detective:</b> No. If logic drives the reset, one tiny glitch can reset every flop it feeds.</p>
+
+<p><b>Caveman:</b> So which one do I use?</p>
+
+<p><b>Detective:</b> Both. Turn it on asynchronously. Turn it off synchronously.</p>
+
+<pre>always_ff @(posedge clk&#10;         or negedge rst_n_ext)&#10;  if (!rst_n_ext) begin&#10;    rst_n_sync1 &lt;= 1&#x27;b0;&#10;    rst_n_sync2 &lt;= 1&#x27;b0;&#10;  end else begin&#10;    rst_n_sync1 &lt;= 1&#x27;b1;&#10;    rst_n_sync2 &lt;= rst_n_sync1;&#10;  end</pre>
+
+<p><b>Detective:</b> Two flip-flops in a row handle the release.</p>
+
+<p>Both together</p>
+<pre>clk    __--__--__--__--__--&#10;rst_n  ----__________------&#10;sync1  ----__________??----&#10;sync2  ----______________--</pre>
+
+<p><b>Detective:</b> The first one may wobble. It gets one more clock cycle to settle.</p>
+
+<p><b>Detective:</b> The second one passes on a stable copy. The design uses that.</p>
+
+<p><b>Floppy:</b> Reset at once, and a clean start. Good boy, me.</p>
+
+<h2>Remember</h2>
+<ul><li>Sync: predictable, but needs a running clock.</li><li>Async: works at once, but risky to release.</li><li>Use both: on async, off sync.</li></ul>
+<p><a href="../../">Caveman Chronicles</a></p>
+
+</article>
+<script type="application/json" id="console-data">{"tagline": "Notes on things I found", "menu": [{"name": "Explore", "opens": "rooms", "says": ["I went looking.", "Come and see."]}, {"name": "Tools", "opens": "tools", "says": ["Things I made.", "Use them."]}], "tools": [{"name": "Orbis", "url": "https://stativeboss.github.io/my_musings/orbis/", "says": ["Vedic birth charts.", "Give date, time, place.", "Get a PDF to read."]}], "rooms": [{"id": "forest", "name": "In search of Truth", "light": 1.1, "keepers": ["caveman", "sage"], "says": ["Sit by the river.", "Upanishads and philosophy."]}, {"id": "cinema", "name": "Cinema", "light": 1.3, "keepers": ["caveman", "hero"], "says": ["Lights off. Phones silent.", "Movie reviews."]}, {"id": "lab", "name": "Chip lab", "light": 1.4, "keepers": ["caveman", "detective", "floppy"], "says": ["Let's find the bug.", "Design verification."]}, {"id": "dungeon", "name": "Exam dungeon", "light": 1.2, "keepers": ["caveman", "monkey"], "says": ["Solve it to get out.", "JEE preparation."]}, {"id": "chaturanga", "name": "Chaturanga", "light": 1.6, "keepers": ["caveman", "king"], "says": ["Your move.", "Chess."]}], "characters": {"caveman": "Caveman", "sage": "Sage", "hero": "Hero", "detective": "Detective", "floppy": "Floppy", "monkey": "Monkey", "king": "King"}, "title": "Caveman Chronicles", "articles": [{"title": "How high does it go?", "room": "dungeon", "tag": "Sample", "cast": ["caveman", "monkey"], "url": "articles/how-high-does-it-go/", "scene": "articles/how-high-does-it-go/scene.json?v=63588bcb0e"}, {"title": "Lead me to light", "room": "forest", "tag": "Sample", "cast": ["caveman", "sage"], "url": "articles/lead-me-to-light/", "scene": "articles/lead-me-to-light/scene.json?v=4b178c14d8"}, {"title": "Sync vs async resets", "room": "lab", "tag": "Old draft", "cast": ["caveman", "detective", "floppy"], "url": "articles/sync-vs-async-resets/", "scene": "articles/sync-vs-async-resets/scene.json?v=6d4f7c5f7b", "steps": [{"t": "line", "who": "caveman", "mood": null, "text": "Why do we need a reset?"}, {"t": "line", "who": "floppy", "mood": "?", "text": "Beep, woof! When I power up, nobody knows if I hold a 0 or a 1."}, {"t": "line", "who": "detective", "mood": null, "text": "A reset puts every flip-flop in a known starting state."}, {"t": "line", "who": "floppy", "mood": "0", "text": "Now I know. I am 0."}, {"t": "line", "who": "caveman", "mood": null, "text": "When does the reset happen?"}, {"t": "line", "who": "detective", "mood": null, "text": "That is the choice. There are two kinds."}, {"t": "line", "who": "detective", "mood": null, "text": "In these pictures, the reset is on while rst_n is low."}, {"t": "show", "kind": "wave", "title": "Synchronous reset", "body": ["clk   __--__--__--__--__--", "rst_n ----_---________----", "q     ----------________--"]}, {"t": "line", "who": "detective", "mood": null, "text": "A synchronous reset is like any other input. It is read only at the next clock edge."}, {"t": "line", "who": "floppy", "mood": "0", "text": "I change only when the clock ticks."}, {"t": "line", "who": "detective", "mood": null, "text": "See the short dip near the start? It falls between two edges, so it is ignored."}, {"t": "line", "who": "detective", "mood": null, "text": "That makes it predictable, and timing checks are easy."}, {"t": "line", "who": "caveman", "mood": null, "text": "Then why not always use that one?"}, {"t": "line", "who": "detective", "mood": null, "text": "It can't work when the clock isn't running yet."}, {"t": "show", "kind": "wave", "title": "Asynchronous reset", "body": ["clk   __--__--__--__--__--", "rst_n --------____--------", "q     --------______------"]}, {"t": "line", "who": "detective", "mood": null, "text": "An asynchronous reset doesn't wait for the clock."}, {"t": "line", "who": "floppy", "mood": "0", "text": "It hits me and I drop to 0 at once."}, {"t": "line", "who": "detective", "mood": null, "text": "Going into reset is fine. Coming out is the risky part."}, {"t": "line", "who": "detective", "mood": null, "text": "Say the reset lets go right on a clock edge."}, {"t": "ask", "who": "detective", "text": "What does Floppy do?", "opts": [{"right": false, "text": "Stays at 0", "reply": "It might. But you can't count on it."}, {"right": false, "text": "Takes the new value", "reply": "It might. But you can't count on it."}, {"right": true, "text": "Nobody can tell", "reply": "Right. It is asked to do two things at once."}]}, {"t": "show", "kind": "wave", "title": "Released at the clock edge", "body": ["clk   __--__--__--__--__--", "rst_n ----__________------", "q     ----__________??????"]}, {"t": "line", "who": "floppy", "mood": "?", "text": "Let go of my 0? Or read my input? I can't settle!"}, {"t": "line", "who": "detective", "mood": null, "text": "This is metastability. Floppy may land on 0 or 1, or take very long to decide."}, {"t": "line", "who": "detective", "mood": null, "text": "Timing tools flag it as a setup or hold violation."}, {"t": "line", "who": "caveman", "mood": null, "text": "Is that the only danger?"}, {"t": "show", "kind": "wave", "title": "One short glitch", "body": ["clk   __--__--__--__--__--", "rst_n --------_-----------", "q     --------__----------"]}, {"t": "line", "who": "detective", "mood": null, "text": "No. If logic drives the reset, one tiny glitch can reset every flop it feeds."}, {"t": "line", "who": "caveman", "mood": null, "text": "So which one do I use?"}, {"t": "line", "who": "detective", "mood": null, "text": "Both. Turn it on asynchronously. Turn it off synchronously."}, {"t": "show", "kind": "code", "title": "", "body": ["always_ff @(posedge clk", "         or negedge rst_n_ext)", "  if (!rst_n_ext) begin", "    rst_n_sync1 \u003c= 1'b0;", "    rst_n_sync2 \u003c= 1'b0;", "  end else begin", "    rst_n_sync1 \u003c= 1'b1;", "    rst_n_sync2 \u003c= rst_n_sync1;", "  end"]}, {"t": "line", "who": "detective", "mood": null, "text": "Two flip-flops in a row handle the release."}, {"t": "show", "kind": "wave", "title": "Both together", "body": ["clk    __--__--__--__--__--", "rst_n  ----__________------", "sync1  ----__________??----", "sync2  ----______________--"]}, {"t": "line", "who": "detective", "mood": null, "text": "The first one may wobble. It gets one more clock cycle to settle."}, {"t": "line", "who": "detective", "mood": null, "text": "The second one passes on a stable copy. The design uses that."}, {"t": "line", "who": "floppy", "mood": "1", "text": "Reset at once, and a clean start. Good boy, me."}], "keep": ["Sync: predictable, but needs a running clock.", "Async: works at once, but risky to release.", "Use both: on async, off sync."]}, {"title": "The next film you review", "room": "cinema", "tag": "Sample", "cast": ["caveman", "hero"], "url": "articles/the-next-film-you-review/", "scene": "articles/the-next-film-you-review/scene.json?v=0aa255c2b5"}, {"title": "White to move", "room": "chaturanga", "tag": "Sample", "cast": ["caveman", "king"], "url": "articles/white-to-move/", "scene": "articles/white-to-move/scene.json?v=79d1451dcf"}], "article": "articles/sync-vs-async-resets/", "base": "../../"}</script>
+
+<script src="../../assets/console/home.js?v=e8393b3491"></script>
+
+<script src="../../assets/console/rooms.js?v=3a8f62fa41"></script>
+
+<script src="../../assets/console/console.js?v=df431493a4"></script>
+
+</body>
+</html>

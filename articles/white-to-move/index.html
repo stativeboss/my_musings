@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White to move - Caveman Chronicles</title>
+<link rel="canonical" href="https://stativeboss.github.io/my_musings/articles/white-to-move/">
+<meta name="description" content="Notes on things I found">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="../../assets/images/site_logo_pixel.png">
+<link rel="stylesheet" href="../../assets/console/console.css?v=3a6f4de36c">
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-14J28ZM6BT"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("js", new Date()); gtag("config", "G-14J28ZM6BT");</script>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<main class="console" hidden>
+  <div class="screen">
+    <div class="stage"><canvas id="scene" data-sprite="../../assets/images/sift_sprite.png" role="img" aria-label="Pixel art scene"></canvas><div id="ui"></div></div>
+    <p class="help" id="help"></p>
+    <p class="heard" id="heard" role="status"></p>
+  </div>
+  <div class="pad">
+    <div class="dpad"><button type="button" data-k="up" aria-label="Up"></button><button type="button" data-k="left" aria-label="Left"></button><button type="button" data-k="right" aria-label="Right"></button><button type="button" data-k="down" aria-label="Down"></button></div>
+    <div class="ab"><button type="button" data-k="b" aria-label="B, go back">B</button><button type="button" data-k="a" aria-label="A, choose">A</button></div>
+  </div>
+</main>
+<article class="plain" id="plain">
+<h1>White to move</h1>
+<p>White to move</p>
+<pre>6k1/5ppp/8/8/8/8/8/4R1K1</pre>
+
+<p><b>Caveman:</b> White has only a rook and a king. Why is Black in trouble?</p>
+
+<p><b>King:</b> Look at Black&#x27;s king. Its own pawns block the way out.</p>
+
+<p><b>King:</b> What would you play?</p>
+
+<ul><li>Rook to e8: Yes. That is checkmate.</li><li>Rook to e7: Close, but not mate yet. Black can make room to escape.</li><li>King to f2: Too slow. Black can make room to escape.</li></ul>
+
+<p>Re8, checkmate</p>
+<pre>4R1k1/5ppp/8/8/8/8/8/6K1</pre>
+
+<p><b>King:</b> The rook checks along the back rank. No piece can block it or take it.</p>
+
+<p><b>Caveman:</b> So its own pawns trapped it.</p>
+
+<p><b>King:</b> At the end of the game, the king and the pawn go back in the same box.</p>
+
+<h2>Remember</h2>
+<ul><li>Give your king a way out before the back rank opens.</li></ul>
+<p><a href="../../">Caveman Chronicles</a></p>
+
+</article>
+<script type="application/json" id="console-data">{"tagline": "Notes on things I found", "menu": [{"name": "Explore", "opens": "rooms", "says": ["I went looking.", "Come and see."]}, {"name": "Tools", "opens": "tools", "says": ["Things I made.", "Use them."]}], "tools": [{"name": "Orbis", "url": "https://stativeboss.github.io/my_musings/orbis/", "says": ["Vedic birth charts.", "Give date, time, place.", "Get a PDF to read."]}], "rooms": [{"id": "forest", "name": "In search of Truth", "light": 1.1, "keepers": ["caveman", "sage"], "says": ["Sit by the river.", "Upanishads and philosophy."]}, {"id": "cinema", "name": "Cinema", "light": 1.3, "keepers": ["caveman", "hero"], "says": ["Lights off. Phones silent.", "Movie reviews."]}, {"id": "lab", "name": "Chip lab", "light": 1.4, "keepers": ["caveman", "detective", "floppy"], "says": ["Let's find the bug.", "Design verification."]}, {"id": "dungeon", "name": "Exam dungeon", "light": 1.2, "keepers": ["caveman", "monkey"], "says": ["Solve it to get out.", "JEE preparation."]}, {"id": "chaturanga", "name": "Chaturanga", "light": 1.6, "keepers": ["caveman", "king"], "says": ["Your move.", "Chess."]}], "characters": {"caveman": "Caveman", "sage": "Sage", "hero": "Hero", "detective": "Detective", "floppy": "Floppy", "monkey": "Monkey", "king": "King"}, "title": "Caveman Chronicles", "articles": [{"title": "How high does it go?", "room": "dungeon", "tag": "Sample", "cast": ["caveman", "monkey"], "url": "articles/how-high-does-it-go/", "scene": "articles/how-high-does-it-go/scene.json?v=63588bcb0e"}, {"title": "Lead me to light", "room": "forest", "tag": "Sample", "cast": ["caveman", "sage"], "url": "articles/lead-me-to-light/", "scene": "articles/lead-me-to-light/scene.json?v=4b178c14d8"}, {"title": "Sync vs async resets", "room": "lab", "tag": "Old draft", "cast": ["caveman", "detective", "floppy"], "url": "articles/sync-vs-async-resets/", "scene": "articles/sync-vs-async-resets/scene.json?v=6d4f7c5f7b"}, {"title": "The next film you review", "room": "cinema", "tag": "Sample", "cast": ["caveman", "hero"], "url": "articles/the-next-film-you-review/", "scene": "articles/the-next-film-you-review/scene.json?v=0aa255c2b5"}, {"title": "White to move", "room": "chaturanga", "tag": "Sample", "cast": ["caveman", "king"], "url": "articles/white-to-move/", "scene": "articles/white-to-move/scene.json?v=79d1451dcf", "steps": [{"t": "show", "kind": "board", "title": "White to move", "body": ["6k1/5ppp/8/8/8/8/8/4R1K1"]}, {"t": "line", "who": "caveman", "mood": null, "text": "White has only a rook and a king. Why is Black in trouble?"}, {"t": "line", "who": "king", "mood": null, "text": "Look at Black's king. Its own pawns block the way out."}, {"t": "ask", "who": "king", "text": "What would you play?", "opts": [{"right": true, "text": "Rook to e8", "reply": "Yes. That is checkmate."}, {"right": false, "text": "Rook to e7", "reply": "Close, but not mate yet. Black can make room to escape."}, {"right": false, "text": "King to f2", "reply": "Too slow. Black can make room to escape."}]}, {"t": "show", "kind": "board", "title": "Re8, checkmate", "body": ["4R1k1/5ppp/8/8/8/8/8/6K1"]}, {"t": "line", "who": "king", "mood": null, "text": "The rook checks along the back rank. No piece can block it or take it."}, {"t": "line", "who": "caveman", "mood": null, "text": "So its own pawns trapped it."}, {"t": "line", "who": "king", "mood": null, "text": "At the end of the game, the king and the pawn go back in the same box."}], "keep": ["Give your king a way out before the back rank opens."]}], "article": "articles/white-to-move/", "base": "../../"}</script>
+
+<script src="../../assets/console/home.js?v=e8393b3491"></script>
+
+<script src="../../assets/console/rooms.js?v=3a8f62fa41"></script>
+
+<script src="../../assets/console/console.js?v=df431493a4"></script>
+
+</body>
+</html>
