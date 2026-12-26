@@ -1,4 +1,4 @@
-// The console: menus, conversations and buttons.
+// The console: menus, conversations and buttons. The game inside an article is in run.js.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -70,8 +70,16 @@ try { done = JSON.parse(localStorage.getItem("chronicles-done") || "{}"); } catc
 let stack = [{ v: "home", i: 0 }];
 const top_ = () => stack.at(-1);
 const story = (s) => inRoom(s.r)[s.a];
-const after = (s, from) => { const st = story(s).steps; let n = from; while (n < st.length && st[n].t === "show") n++; return n; };
-const before = (s) => { const st = story(s).steps; let n = s.n - 1; while (n >= 0 && st[n].t === "show") n--; return n; };
+const silent = (x) => x.t === "show" || x.t === "scene";
+const after = (s, from) => { const st = story(s).steps; let n = from; while (n < st.length && silent(st[n])) n++; return n; };
+const before = (s) => { const st = story(s).steps; let n = s.n - 1; while (n >= 0 && silent(st[n])) n--; return n >= 0 && st[n].t === "game" ? -1 : n; };
+// Where a step takes place: the article's room, the cave on the home screen, or the game.
+function placeAt(s, n) {
+  const st = story(s).steps; let at = "room";
+  for (let k = 0; k <= n && k < st.length; k++) if (st[k].t === "scene") at = st[k].to; else if (st[k].t === "game") at = k === n ? "game" : "room";
+  return at;
+}
+const place = (s) => (s.v === "scene" ? placeAt(s, s.n) : "room");
 
 function options(s) {
   if (s.v === "home") return HOME.map((h) => [h.name]);
@@ -86,6 +94,8 @@ function help(s) {
   const many = options(s).length > 1, out = [];
   if (s.v === "text") return [["ud", "Scroll"], ["b", "Back"]];
   if (s.v === "scene") {
+    if (place(s) === "game") return [["d", "Duck"], ["a", "Jump"], ["b", "Skip"]];
+    if (s.act) return [["a", "Next"], ["b", "Leave"]];
     if (many) out.push(["ud", "Pick"]);
     if (before(s) >= 0 || s.picked) out.push(["l", "Previous"]);
     out.push(["a", many ? "Answer" : "Next"], ["b", "Leave"]);
@@ -114,8 +124,11 @@ function speak(lines, k = 0) { // one sentence at a time, and the last one stays
 
 /* ---------- drawing the words ---------- */
 const STAR = '<svg class="star" viewBox="0 0 9 9" role="img" aria-label="Finished"><path d="M4 0h1v2h1v1h3v1h-1v1h-1v1h1v3h-1v-1h-2v-1h-1v1h-2v1h-1v-3h1v-1h-1v-1h-1v-1h3v-1h1z"/></svg>';
-const ICON = { ud: ["M5 0L8 4H2ZM5 10L2 6H8Z", "Up and Down"], l: ["M1 5L7 1V9Z", "Left"], r: ["M9 5L3 1V9Z", "Right"] };
+const ICON = { d: ["M5 9L1 3H9Z", "Down"], ud: ["M5 0L8 4H2ZM5 10L2 6H8Z", "Up and Down"], l: ["M1 5L7 1V9Z", "Left"], r: ["M9 5L3 1V9Z", "Right"] };
 const menu = (s) => `<ul class="menu">${options(s).map((o, i) => `<li class="${i === s.i ? "on" : ""}"><span>${esc(o[0])}</span>${o[1] ? `<small>${esc(o[1])}</small>` : ""}${o[2] ? STAR : ""}</li>`).join("")}</ul>`;
+
+const says = (x) => NAMES[x.who] + (x.thinks ? " thinks" : "");
+const remember = (a, head) => (a.keep.length ? `${head}<ul class="keep">${a.keep.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>` : "");
 
 function render(fresh) {
   const s = top_(), ui = $("ui");
@@ -133,25 +146,28 @@ function render(fresh) {
       <div class="box low fill">${options(s).length ? menu(s) : '<p class="ask">Come back soon.</p>'}</div>`;
     const lines = s.v === "rooms" ? r.says : [inRoom(s.r).length ? "Pick one, then go in." : "Nothing here yet."];
     speak(lines); heard = `${r.name}. ${lines.join(" ")} ${options(s)[s.i]?.[0] || ""}`;
+  } else if (s.v === "scene" && place(s) === "game") {
+    ui.innerHTML = '<p id="tip" class="tip outline"></p>'; heard = "A small game. A jumps, Down ducks, B skips it.";
+  } else if (s.v === "scene" && s.act) {
+    ui.innerHTML = ""; // nobody speaks while the picture moves
   } else if (s.v === "scene") {
     const st = story(s).steps, cur = st[s.n], opt = s.picked ? cur.opts[s.picked - 1] : null, text = opt ? opt.reply : cur.text;
     let show = null;
     for (let k = 0; k < s.n; k++) if (st[k].t === "show") show = st[k];
     const picking = cur.t === "ask" && !opt;
-    ui.innerHTML = `${show ? `<div class="show ${show.kind}">${exhibit(show)}</div>` : ""}<div class="box low fill talk"><p class="who">${esc(NAMES[cur.who])}</p><p id="say"></p>${picking ? menu(s) : '<b class="more" hidden></b>'}</div>`;
+    ui.innerHTML = `${show ? `<div class="show ${show.kind}">${exhibit(show)}</div>` : ""}<div class="box low fill talk${cur.thinks ? " thinks" : ""}"><p class="who">${esc(says(cur))}</p><p id="say"></p>${picking ? menu(s) : '<b class="more" hidden></b>'}</div>`;
     if (fresh === false) $("say").textContent = text;
     else type($("say"), text, () => { const m = ui.querySelector(".more"); if (m) m.hidden = false; });
-    heard = `${NAMES[cur.who]}: ${text} ${picking ? options(s)[s.i][0] : ""}`;
+    heard = `${says(cur)}: ${text} ${picking ? options(s)[s.i][0] : ""}`;
   } else if (s.v === "end") {
     const a = story(s);
     ui.innerHTML = `<div class="name room"><h2 class="outline">Scene clear ${STAR}</h2></div>
-      <div class="box low fill"><p class="ask">Remember</p><ul class="keep">${a.keep.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>${menu(s)}</div>`;
+      <div class="box low fill">${remember(a, '<p class="ask">Remember</p>')}${menu(s)}</div>`;
     heard = `Scene clear. ${a.keep.join(" ")} ${options(s)[s.i][0]}`;
   } else if (s.v === "text") {
     const a = story(s);
-    ui.innerHTML = `<div class="box full"><h2>${esc(a.title)}</h2><div class="body" id="body">${a.steps.map((x) => x.t === "show" ? `<figure class="${x.kind}">${exhibit(x)}</figure>`
-      : `<p><b>${esc(NAMES[x.who])}:</b> ${esc(x.text)}</p>` + (x.t === "ask" ? `<ul>${x.opts.map((o) => `<li>${esc(o.text)}: ${esc(o.reply)}</li>`).join("")}</ul>` : "")).join("")}
-      <h3>Remember</h3><ul>${a.keep.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div></div>`;
+    ui.innerHTML = `<div class="box full"><h2>${esc(a.title)}</h2><div class="body" id="body">${a.steps.filter((x) => x.t !== "scene" && x.t !== "game").map((x) => x.t === "show" ? `<figure class="${x.kind}">${exhibit(x)}</figure>`
+      : `<p><b>${esc(says(x))}:</b> ${esc(x.text)}</p>` + (x.t === "ask" ? `<ul>${x.opts.map((o) => `<li>${esc(o.text)}: ${esc(o.reply)}</li>`).join("")}</ul>` : "")).join("")}${remember(a, "<h3>Remember</h3>")}</div></div>`;
     $("body").scrollTop = s.y || 0; heard = a.title;
   }
   $("help").innerHTML = help(s).map(([k, t]) => `<span>${ICON[k] ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${ICON[k][0]}"/></svg><i>${ICON[k][1]}:</i>` : `<b class="${k}">${k.toUpperCase()}</b>`}${t}</span>`).join("");
@@ -174,7 +190,7 @@ function render(fresh) {
     list.parentElement.classList.toggle("above", list.scrollTop > 2);
     list.parentElement.classList.toggle("below", list.scrollTop + list.clientHeight < list.scrollHeight - 2);
   }
-  draw();
+  draw(); wake();
 }
 
 /* ---------- buttons ---------- */
@@ -185,7 +201,46 @@ function finish(s) {
   try { localStorage.setItem("chronicles-done", JSON.stringify(done)); } catch {}
   stack.pop(); go({ v: "end", r: s.r, a: s.a, i: 0 });
 }
-const play = (r, a) => { const s = { v: "scene", r, a, n: 0, i: 0, picked: 0 }; s.n = after(s, 0); return s; };
+const play = (r, a) => { const s = { v: "scene", r, a, n: 0, i: 0, picked: 0, act: "", t: 0 }; s.n = after(s, 0); arrive(s); return s; };
+
+/* ---------- moments when the picture moves and nobody speaks ---------- */
+// In the cave the friend walks in, the picture moves in on a thought, and both leave.
+// In the forest the sage meditates until his first line, then opens his eyes and lets go of the mudra.
+const ACTS = { enter: 1.7, zoom: 1.3, leave: 2.6, still: 1.8, wake: 3.8 }; // seconds
+const firstWords = (s) => story(s).steps.findIndex((x) => x.who === "sage");
+function arrive(s, was, from) { // was and from: the place and the step we come from, if any
+  const cur = story(s).steps[s.n], now = place(s);
+  s.act = ""; s.t = 0;
+  if (now === "game") Run.start();
+  else if (now === "home") s.act = was !== "home" ? "enter" : cur.thinks && !from.thinks ? "zoom" : "";
+  else if (ROOMS[s.r].id === "forest" && was) s.act = s.n === firstWords(s) ? "wake" : was !== "room" ? "still" : "";
+  if (was && (was !== now || (from.thinks && !cur.thinks))) wipe = calm.matches ? 0 : 7;
+}
+function advance(s, next) {
+  const st = story(s).steps, was = place(s), from = st[s.n];
+  if (was === "home" && s.act !== "leave" && (next >= st.length || placeAt(s, next) !== "home")) { s.act = "leave"; s.t = 0; s.next = next; return render(); }
+  if (next >= st.length) return finish(s);
+  s.n = next; arrive(s, was, from); render();
+}
+function endAct(s) { if (s.act === "leave") advance(s, s.next); else { s.act = ""; render(); } }
+
+// These moments and the game need more pictures a second than the rest of the console.
+let awake = 0, last = 0, spare = 0;
+const moving = () => { const s = top_(); return s.v === "scene" && (s.act || place(s) === "game") ? s : null; };
+function wake() { if (!awake && moving()) { last = performance.now(); spare = 0; awake = requestAnimationFrame(tick); } }
+function tick(now) {
+  awake = 0;
+  const s = moving(), dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+  if (!s) return;
+  if (s.act) { s.t += dt; if (s.t > (calm.matches ? 0.1 : ACTS[s.act])) endAct(s); else draw(); }
+  else {
+    let news = "";
+    for (spare += dt; spare >= 1 / 120 && !news; spare -= 1 / 120) if (wipe < 4) news = Run.step(1 / 120);
+    if (news === "there") advance(s, after(s, s.n + 1));
+    else { if (news === "again" && !calm.matches) wipe = 7; const tip = $("tip"), words = Run.tip(); if (tip && tip.textContent !== words) tip.textContent = words; draw(); }
+  }
+  wake();
+}
 
 // Goes into the room with the chosen article, or shows its words.
 function openArticle(s, asText) {
@@ -198,6 +253,8 @@ function openArticle(s, asText) {
 function press(b) { act(b); sync(); }
 function act(b) {
   const s = top_(), n = options(s).length;
+  if (s.v === "scene" && place(s) === "game") { if (b === "b") advance(s, after(s, s.n + 1)); else Run.press(b); return; }
+  if (s.v === "scene" && s.act && b !== "b") { if (b === "a") endAct(s); return; }
   if (b === "b") { if (stack.length > 1) go(null, true); return; }
   if (s.v === "text") {
     if (b === "up" || b === "down") { const el = $("body"); el.scrollTop += b === "up" ? -70 : 70; s.y = el.scrollTop; }
@@ -212,17 +269,14 @@ function act(b) {
   if (s.v === "scene") {
     if (b === "left") {
       if (s.picked) { s.picked = 0; return render(false); }
-      const p = before(s); if (p >= 0) { s.n = p; s.i = 0; render(false); }
+      const p = before(s); if (p >= 0) { if (story(s).steps[s.n].thinks || story(s).steps[p].thinks) wipe = calm.matches ? 0 : 7; s.n = p; s.i = 0; render(false); }
       return;
     }
     if (b !== "a") return;
     if (typing && !n) return typing();
-    const st = story(s).steps;
     if (n) { s.picked = s.i + 1; return render(); }
     s.picked = 0; s.i = 0;
-    const next = after(s, s.n + 1);
-    if (next >= st.length) return finish(s);
-    s.n = next; return render();
+    return advance(s, after(s, s.n + 1));
   }
   if (b !== "a") return;
   if (s.v === "home") go({ v: HOME[s.i].opens, i: 0 });
@@ -239,26 +293,34 @@ function act(b) {
 }
 const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "a", " ": "a", Escape: "b", Backspace: "b" };
 let hold = 0;
+const playing = () => { const s = top_(); return s.v === "scene" && place(s) === "game"; };
 const release = () => clearTimeout(hold);
 addEventListener("keydown", (e) => {
   const b = KEYS[e.key];
   if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
   if (b === "a" && e.target.closest?.("button")) return;
   e.preventDefault();
-  if (e.repeat && (b === "a" || b === "b")) return;
+  if (e.repeat && (b === "a" || b === "b" || playing())) return;
   press(b);
 });
-addEventListener("blur", release);
+addEventListener("keyup", (e) => { if (KEYS[e.key] === "down") Run.release(); });
+addEventListener("blur", () => { release(); Run.release(); });
 document.querySelectorAll(".pad button").forEach((el) => {
   const b = el.dataset.k;
-  if (b === "a" || b === "b") { el.onclick = () => press(b); return; }
+  if (b === "a" || b === "b") { // in the game A acts at once, and the click that follows is dropped
+    let used = false;
+    el.onpointerdown = (e) => { used = false; if (b === "a" && !e.button && playing()) { used = true; press(b); } };
+    el.onclick = () => { if (used) used = false; else press(b); };
+    return;
+  }
   el.onpointerdown = (e) => {
     if (e.button) return;
     release(); el.setPointerCapture(e.pointerId); press(b);
+    if (playing()) return;
     const again = () => { press(b); hold = setTimeout(again, 110); };
     hold = setTimeout(again, 380);
   };
-  el.onpointerup = el.onpointercancel = el.onlostpointercapture = release;
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = () => { release(); if (b === "down") Run.release(); };
   el.onclick = (e) => { if (!e.detail) press(b); };
 });
 document.querySelector(".pad").onmousedown = (e) => e.preventDefault();
@@ -266,14 +328,26 @@ document.oncontextmenu = (e) => { if (e.target.closest(".console")) e.preventDef
 
 /* ---------- the picture ---------- */
 const cv = $("scene"), g = cv.getContext("2d");
-let frame = 0, L = null, homeWorld = null, homeReady = false;
+let frame = 0, L = null, homeWorld = null, cave = null, homeReady = false;
 const rooms = new Map();
 
 function layout() {
   const w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
-  const s = top_(), fine = devicePixelRatio || 1, snap = (x) => Math.ceil(x * fine) / fine;
-  if (s.v === "home" || s.v === "tools") {
+  const s = top_(), fine = devicePixelRatio || 1, snap = (x) => Math.ceil(x * fine) / fine, at = place(s);
+  if (at === "home") { // the home picture, with the ledge just above the words
+    let k = Math.max(w / 460, h / Home.ROWS, Math.min(2, h / 200)); k = k >= 2 ? Math.ceil(k) : snap(k);
+    const cw = Math.min(Home.W, Math.ceil(w / k)), ch = Math.min(Home.ROWS, Math.ceil(h / k)), F = Math.round(ch * (w > h ? 0.56 : h < 480 ? 0.55 : 0.6));
+    const top = Math.max(-Home.UP, Math.min(Home.H - ch, Home.LEDGE + 8 - F));
+    L = { home: true, cave: true, w: cw, h: ch, left: Math.max(0, Math.min(Home.W - cw, Home.RIGHT - (cw < 220 ? 24 : 0) - cw)), top, F: Home.LEDGE + 8 - top, k: w / cw };
+    $("ui").style.setProperty("--floor", (L.F + 6) * L.k + "px");
+    $("ui").style.setProperty("--dot", L.k + "px");
+  } else if (at === "game") {
+    const k = snap(Math.max(w / 330, Math.min(w / 196, h / 170))), cw = Math.ceil(w / k), ch = Math.ceil(h / k);
+    L = { game: true, w: cw, h: ch, k };
+    Run.fit(cw, ch, Math.round(ch * (w > h ? 0.78 : 0.76)));
+    $("ui").style.setProperty("--dot", k + "px");
+  } else if (s.v === "home" || s.v === "tools") {
     let k = Math.max(w / 460, h / Home.ROWS, Math.min(2, h / 200)); k = k >= 2 ? Math.ceil(k) : snap(k);
     const cw = Math.min(Home.W, Math.ceil(w / k)), ch = Math.min(Home.ROWS, Math.ceil(h / k));
     const left = Math.max(0, Math.min(Home.W - cw, Home.RIGHT - (cw < 220 ? 24 : 0) - cw));
@@ -303,28 +377,80 @@ function layout() {
   if (!L.out || L.out.width !== L.w) L.out = g.createImageData(L.w, L.h);
 }
 
+// the friend stays behind in the cave
+const inTheRoom = (a) => a.cast.filter((id) => id !== "friend" || !a.steps.some((x) => x.t === "scene"));
 function cast(s) {
   if (s.v === "scene") {
     const a = story(s), moods = {};
     for (let k = 0; k <= s.n; k++) if (a.steps[k].mood) moods[a.steps[k].who] = a.steps[k].mood;
-    return a.cast.map((id) => ({ id, mood: moods[id], lit: a.steps[s.n].who === id }));
+    return inTheRoom(a).map((id) => ({ id, mood: moods[id], lit: !!s.act || a.steps[s.n].who === id }));
   }
-  if (s.v === "end") return story(s).cast.map((id) => ({ id, mood: s.v === "end" ? "1" : "0", lit: true }));
+  if (s.v === "end") return inTheRoom(story(s)).map((id) => ({ id, mood: s.v === "end" ? "1" : "0", lit: true }));
   return ROOMS[s.v === "rooms" ? s.i : s.r].keepers.map((id) => ({ id, lit: true }));
+}
+
+/* the cave on the home screen, when an article takes place there */
+let SIT = null, STAND = null, FRIEND = null; // lit by the fire
+const flip = (c) => { const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; const q = o.getContext("2d"); q.translate(c.width, 0); q.scale(-1, 1); q.drawImage(c, 0, 0); return o; };
+function firelit(c, glow) {
+  const o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+  const q = o.getContext("2d"); q.drawImage(c, 0, 0);
+  const im = q.getImageData(0, 0, o.width, o.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const f = glow * (1 - (i / 4 % o.width) / o.width * 0.3); d[i] *= f; d[i + 1] *= f * 0.87; d[i + 2] *= f * 0.82; }
+  q.putImageData(im, 0, 0); return o;
+}
+const temp = document.createElement("canvas");
+function closer(fx, fy, ax, ay, z) { // enlarge the picture so that the point fx, fy lands on ax, ay
+  temp.width = L.w; temp.height = L.h; temp.getContext("2d").drawImage(cv, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = "#08080a"; g.fillRect(0, 0, L.w, L.h); g.drawImage(temp, Math.round(ax - fx * z), Math.round(ay - fy * z), Math.round(L.w * z), Math.round(L.h * z));
+}
+const ease = (e) => e * e * (3 - 2 * e);
+function drawCave(s) {
+  if (!SIT) return;
+  const cur = story(s).steps[s.n], t = s.t, foot = Home.LEDGE + 3 - L.top, seat = cave.fx + 26, spot = cave.fx + 62, edge = L.left + L.w + 18;
+  const hop = (who) => (!s.act && cur.who === who && typing && frame % 6 < 3 ? 1 : 0), stride = Math.floor(t * 7) & 1;
+  const put = (c, x, up) => g.drawImage(c, Math.round(x - L.left - c.width / 2), foot - c.height - up);
+  const up = s.act === "leave" && t > 0.9, walk = up ? Math.max(0, t - 1.4) : 0;
+  put(up ? STAND : SIT, seat + walk * 52, walk ? Math.floor(t * 8) & 1 : hop("caveman"));
+  if (story(s).cast.includes("friend")) {
+    const far = s.act === "enter" ? 1 - Math.min(1, t / 1.5) : s.act === "leave" ? Math.min(1, t / 1.2) : 0, going = far > 0 && far < 1;
+    if (far < 1 || s.act === "enter") { const f = FRIEND[going ? 1 + stride : 0]; put(s.act === "leave" ? f.right : f.left, spot + (edge - spot) * far, going ? stride : hop("friend")); }
+  }
+  if (!cur.thinks || s.act === "leave") return;
+  // move in a little on the caveman, and show the sage in a thought
+  const most = L.F < 150 ? 1.4 : 2, q = s.act !== "zoom" || calm.matches ? 1 : ease(Math.min(1, t / 1.1)), z = 1 + (most - 1) * q, fx = Math.round(seat - L.left);
+  const to = Math.round(Math.min(fx * most, Math.max(L.w * 0.36, L.w - (L.w - fx) * most))); // never past the edge of the picture
+  closer(fx, foot, fx + (to - fx) * q, foot, z);
+  if (s.act === "zoom") return;
+  const head = L.F - 5 - 38 * most, near = head < 78, side = near ? -1 : 1, bx = Math.round(to + side * (near ? 46 : 32)), by = Math.max(27, Math.round(head - 49)) + (calm.matches ? 0 : Math.round(Math.sin(frame / 7)));
+  for (const [c, more] of [["#0f0c1b", 1], ["#d9d2c0", 0]]) {
+    g.fillStyle = c;
+    for (const [x, y, r] of [[-14, 3, 13], [14, 3, 13], [0, -8, 15], [-9, -7, 13], [10, -7, 13], [0, 8, 14], [-23 * side, 28, 4], [-30 * side, 36, 2]]) disc(g, bx + x, by + y, r + more);
+  }
+  g.drawImage(actor("sage").on, 5, 0, 38, 33, bx - 16, by - 17, 33, 29);
 }
 
 function draw() {
   if (!L) return;
   const { w, h, out } = L, px = out.data, s = top_();
+  if (L.game) {
+    if (place(s) !== "game") return;
+    g.imageSmoothingEnabled = false; Run.draw(g, calm.matches);
+    g.fillStyle = "#08080a";
+    if (wipe > 0) for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) if (BAYER[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] / 16 < wipe / 7) g.fillRect(x, y, 8, 8);
+    return;
+  }
   if (L.home) {
+    const world = L.cave && cave ? cave : homeWorld;
     for (let y = 0; y < h; y++) {
       const from = (y + L.top + Home.UP) * Home.W + L.left;
-      px.set(homeWorld.img.subarray(from * 4, (from + w) * 4), y * w * 4);
-      for (let x = 0; x < w; x++) { const c = homeWorld.cyc[from + x]; if (c) { const set = (c - 1) >> 3; px.set(Home.sets[set][(c - 1 + Math.floor(frame * Home.speed[set])) & 7], (y * w + x) * 4); px[(y * w + x) * 4 + 3] = 255; } }
+      px.set(world.img.subarray(from * 4, (from + w) * 4), y * w * 4);
+      for (let x = 0; x < w; x++) { const c = world.cyc[from + x]; if (c) { const set = (c - 1) >> 3; px.set(Home.sets[set][(c - 1 + Math.floor(frame * Home.speed[set])) & 7], (y * w + x) * 4); px[(y * w + x) * 4 + 3] = 255; } }
     }
     for (let i = 0; i < w * h / 420; i++) { // rain
       const x = Math.floor(rnd(i, 200) * w), len = 5 + Math.floor(rnd(i, 202) * 7), y0 = Math.floor((rnd(i, 201) * h + frame * (7 + rnd(i, 203) * 5)) % (h + 12)) - 12;
-      for (let y = Math.max(0, y0); y < Math.min(h, y0 + len); y++) if (!homeWorld.dry[(y + L.top + Home.UP) * Home.W + L.left + x]) { const o = (y * w + x) * 4; px[o] += 26; px[o + 1] += 28; px[o + 2] += 38; }
+      for (let y = Math.max(0, y0); y < Math.min(h, y0 + len); y++) if (!world.dry[(y + L.top + Home.UP) * Home.W + L.left + x]) { const o = (y * w + x) * 4; px[o] += 26; px[o + 1] += 28; px[o + 2] += 38; }
     }
   } else {
     const W = L.world, step = SPEED.map((v) => Math.floor(frame * v));
@@ -338,8 +464,11 @@ function draw() {
   }
   if (wipe > 0) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (BAYER[((y >> 3) & 3) * 4 + ((x >> 3) & 3)] / 16 < wipe / 7) { const o = (y * w + x) * 4; px[o] = 8; px[o + 1] = 8; px[o + 2] = 10; }
   g.putImageData(out, 0, 0);
+  if (L.cave && wipe <= 3) return drawCave(s);
   if (L.home || s.v === "room" || wipe > 3) return;
-  const who = cast(s).map((c) => ({ ...c, a: L.world.seats?.sage && c.id === "caveman" ? SITTING : actor(c.id, c.mood, c.lit && frame % 6 < 3 && !calm.matches) })).filter((c) => c.a);
+  const waking = s.v === "scene" && s.act === "wake", shut = s.v === "rooms" || (s.v === "scene" && (waking || firstWords(s) < 0 || s.n < firstWords(s))); // the sage's eyes
+  const pose = !shut ? "3" : !waking || s.t < 1.35 ? "0" : s.t < 1.7 ? "1" : s.t < 2.4 ? "2" : "3";
+  const who = cast(s).map((c) => ({ ...c, a: L.world.seats?.sage && c.id === "caveman" ? (shut && s.v === "scene" ? CAVEMAN : SITTING) : actor(c.id, c.id === "sage" ? pose : c.id === "friend" ? "0" : c.mood, c.lit && frame % 6 < 3 && !calm.matches) })).filter((c) => c.a);
   const hop = (c) => (s.v === "scene" && c.lit && typing && frame % 6 < 3 ? 1 : 0);
   if (L.world.seats) { // this room has its own places to sit
     const rope = who.some((c) => c.id === "monkey") && L.world.rope, sway = rope && !calm.matches ? Math.round(Math.sin(frame / 11) * 2) : 0; // the monkey goes up as the weight comes down
@@ -348,8 +477,12 @@ function draw() {
       g.fillStyle = "#b89d6c"; g.fillRect(rope.left, rope.top, 1, hand - rope.top); g.fillRect(rope.right, rope.top, 1, low - rope.top);
       g.drawImage(load.on, rope.right - 7, low); g.drawImage(actor("pulley").on, rope.left - 1, rope.top - 8);
     }
-    let guests = 0; // anyone without a place of their own stands in the middle, or by the river
-    for (const c of who) { const [sx, sy] = L.world.seats[c.id] || [L.world.seats.sage ? L.cx - 70 : L.cx + 34 * guests++, L.F + 4]; g.drawImage(c.lit ? c.a.on : c.a.off, Math.round(Math.max(1, sx - c.a.w / 2)), sy - c.a.h - hop(c) + (c.id === "monkey" ? sway : 0)); }
+    let guests = 0; // anyone without a place of their own stands in the middle, or beside the rock
+    for (const c of who) { const [sx, sy] = L.world.seats[c.id] || [L.world.seats.sage ? L.cx + 40 : L.cx + 34 * guests++, L.F + 4]; g.drawImage(c.lit ? c.a.on : c.a.off, Math.round(Math.max(1, sx - c.a.w / 2)), sy - c.a.h - hop(c) + (c.id === "monkey" ? sway : 0)); }
+    if (waking && !calm.matches) { // move in on the sage while his eyes open, then back out
+      const e = ease(Math.max(0, Math.min(1, s.t / 0.9, (ACTS.wake - s.t) / 0.7))), [sx, sy] = L.world.seats.sage;
+      closer(sx, sy - 28, sx + (w * 0.5 - sx) * e, sy - 28 + (h * 0.42 - sy + 28) * e, 1 + e);
+    }
     return;
   }
   const total = who.reduce((t, c) => t + c.a.w, 0), room = (w - 12 - total) / Math.max(1, who.length - 1);
@@ -376,6 +509,11 @@ pic.onload = () => {
   mq.putImageData(md, 0, 0);
   homeWorld.head = { x: homeWorld.fx + 21, y: Home.LEDGE + 1 - pic.height + 8 };
   lightWorld(homeWorld, 1.6);
+  // the same picture for articles that start here: only his rock is painted in, so that he can sit and get up
+  cave = { ...homeWorld, img: homeWorld.img.slice(), cyc: homeWorld.cyc.slice() };
+  const rock = document.createElement("canvas"); rock.width = man.width; rock.height = man.height;
+  const rq = rock.getContext("2d"); rq.drawImage(man, 0, 0); rq.clearRect(0, 0, 25, man.height);
+  Home.stamp({ put: (x, y, c) => { const i = (y + Home.UP) * Home.W + x; if (x < Home.W) { cave.img.set(lit(c, 1), i * 4); cave.cyc[i] = 0; } } }, rock, homeWorld.fx + 15, Home.LEDGE + 1 - pic.height);
   // the caveman stays a little brighter than the night around him, and his rock does not
   const put = homeWorld.put, sx = homeWorld.fx + 9;
   Home.stamp({ put: (x, y, c) => put(x, y, x < sx + 25 ? soften(c.map((v) => v * 1.12), 700) : lit(c, 1)) }, man, sx, Home.LEDGE + 1 - pic.height);
@@ -388,13 +526,15 @@ pic.onload = () => {
     for (let y = 0; y < 31; y++) for (let x = 0; x < 25; x++) { const o = (y * 25 + x) * 4; if (d[o + 3] > 127) p.dot(x + 4, y, hex(o)); }
     p.oval(16, 32, 11, 4, "#f15a24"); p.oval(6, 34, 6, 3, "#c98f63"); p.oval(26, 34, 6, 3, "#c98f63"); p.oval(12, 35, 5, 2, "#c98f63"); p.oval(20, 36, 6, 1.6, "#c98f63");
   });
+  SIT = firelit(SITTING.on, 1.02); STAND = firelit(CAVEMAN.on, 1.02);
+  FRIEND = ["0", "1", "2"].map((n) => { const c = actor("friend", n).on; return { left: firelit(c, 0.98), right: firelit(flip(c), 0.98) }; });
   layout(); draw();
 };
 Home.sets = Home.sets.map((s, i) => s.map((c) => lit(c, i < 2 ? 1.4 : 1)));
 pic.src = $("scene").dataset.sprite;
 new ResizeObserver(() => { layout(); draw(); }).observe(cv);
 document.fonts?.ready.then(() => { layout(); draw(); });
-setInterval(() => { if (document.hidden) return; if (wipe > 0) wipe -= 1; else if (calm.matches) return; if (!calm.matches) frame++; draw(); if (L?.home) layout(); }, 1000 / 12);
+setInterval(() => { if (document.hidden) return; if (wipe > 0) wipe -= 1; else if (calm.matches) return; if (!calm.matches) frame++; if (!awake) draw(); if (L?.home) layout(); }, 1000 / 12);
 
 /* ---------- addresses and the phone's own back button ---------- */
 function address(s) {

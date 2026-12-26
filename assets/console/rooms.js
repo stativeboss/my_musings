@@ -52,6 +52,13 @@ const penFor = (dot) => {
   };
   return pen;
 };
+// a thick bent line through the points
+const limb = (p, pts, t, c) => {
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) p.rect(Math.round(x0 + (x1 - x0) * i / n - t / 2), Math.round(y0 + (y1 - y0) * i / n - t / 2), t, t, c);
+  }
+};
 const GLOW = 600; // the brightest a character may get
 function sprite(w, h, paint) {
   const g = Array(w * h).fill(null);
@@ -81,17 +88,52 @@ function sprite(w, h, paint) {
 }
 
 const PAINT = {
-  sage: () => sprite(36, 39, (p) => {
-    const skin = "#b87850", robe = "#f08a2c", white = "#77726b", dark = "#5a2f28";
-    p.oval(18, 33, 16, 5, robe); p.rect(9, 34, 18, 1, "#b85a1c");
-    p.oval(8, 35, 5, 2, skin); p.oval(28, 35, 5, 2, skin);
-    p.shape([[18, 11, 24], [22, 9, 27], [31, 11, 25]], skin);
-    p.shape([[18, 18, 25], [24, 13, 26], [32, 9, 27]], robe);
-    p.shape([[20, 7, 10], [27, 4, 8], [31, 4, 9]], skin); p.shape([[20, 26, 29], [27, 28, 32], [31, 27, 32]], skin);
-    p.oval(18, 11, 6, 7, skin); p.oval(18, 3, 3, 3, white); p.shape([[4, 14, 22], [7, 12, 24]], white);
-    p.shape([[13, 12, 24], [18, 13, 23], [25, 17, 19]], white); p.rect(11, 8, 2, 7, white); p.rect(24, 8, 1, 7, white);
-    p.rect(14, 10, 3, 1, dark); p.rect(20, 10, 3, 1, dark); p.rect(18, 11, 1, 2, "#96593c"); p.rect(16, 15, 5, 1, "#6b5f58");
-    for (let i = 0; i < 6; i++) p.dot(12 + i * 0.7, 20 + i * 1.6, "#7a2c20");
+  // Pose 0 is meditation: eyes shut and hands on his knees in chin mudra, the tip of the first
+  // finger touching the thumb. 1 is eyes half open, 2 open, 3 open with his palms resting.
+  sage: (pose) => sprite(46, 41, (p) => {
+    const eyes = Math.min(+pose, 2), rest = +pose === 3;
+    const skin = "#b87850", lite = "#d3925f", robe = "#f08a2c", fold = "#b85a1c", white = "#77726b", dark = "#5a2f28", o = 5;
+    p.oval(23, 35, 17, 5, robe); p.rect(14, 36, 18, 1, fold); p.oval(13, 38, 6, 2, skin); p.oval(33, 38, 6, 2, skin);
+    p.shape([[18, 11 + o, 24 + o], [22, 9 + o, 27 + o], [31, 11 + o, 25 + o]], skin);
+    p.shape([[18, 18 + o, 25 + o], [24, 13 + o, 26 + o], [32, 9 + o, 27 + o]], robe);
+    for (const s of [0, 1]) { // arms, straight down to the knees, then the hands
+      const X = (x) => (s ? 45 - x : x);
+      limb(p, [[X(15), 21], [X(10), 26], [X(8), 31]], 4, skin);
+      if (rest) { // the back of the hand, with the fingers over the knee
+        for (let x = 6; x < 12; x++) for (let y = 31; y < 35; y++) p.dot(X(x), y, lite);
+        for (const x of [6, 8, 10]) for (let y = 35; y < 38; y++) { p.dot(X(x), y, lite); p.dot(X(x + 1), y, "#96593c"); }
+        continue;
+      }
+      for (let x = 5; x < 9; x++) for (let y = 31; y < 35; y++) p.dot(X(x), y, skin); // palm
+      for (const [x, y] of [[6, 30], [5, 29], [4, 28], [3, 28], [2, 28], [1, 29], [1, 30], [2, 31], [3, 31], [4, 31]]) p.dot(X(x), y, lite); // finger and thumb make a ring
+      for (const [y, n] of [[33, 5], [35, 4]]) for (let i = 0; i < n; i++) p.dot(X(5 - i), y, lite); // the other fingers
+    }
+    p.oval(23, 11, 6, 7, skin); p.oval(23, 3, 3, 3, white); p.shape([[4, 19, 27], [7, 17, 29]], white);
+    p.shape([[13, 17, 29], [18, 18, 28], [25, 22, 24]], white); p.rect(16, 8, 2, 7, white); p.rect(29, 8, 1, 7, white);
+    p.rect(23, 11, 1, 2, "#96593c"); p.rect(21, 15, 5, 1, "#6b5f58");
+    for (const x of [19, 25]) {
+      if (!eyes) p.rect(x, 10, 3, 1, dark);
+      else { p.rect(x, 8, 3, 1, white); p.rect(x, 9, 3, 1, eyes > 1 ? "#f7efe0" : dark); p.rect(x, 10, 3, 1, "#f7efe0"); p.dot(x + (eyes > 1 ? 0 : 1), 10, "#1a1114"); if (eyes > 1) p.dot(x, 9, "#1a1114"); }
+    }
+    for (let i = 0; i < 6; i++) p.dot(17 + i * 0.7, 20 + i * 1.6, "#7a2c20");
+  }),
+  // the caveman's friend: lean, hair tied up with a bone, and a bowl of fruit for the altar.
+  // Steps 1 and 2 are walking.
+  friend: (step) => sprite(30, 48, (p) => {
+    const skin = "#a86a42", dk = "#83502f", hair = "#1d1518", hide = "#3f9a78", stripe = "#256350", bone = "#e9dfc6";
+    const a = +step === 1 ? 4 : +step === 2 ? -3 : 0;
+    limb(p, [[17, 34], [18 + a / 2, 39], [18 + a, 45]], 4, dk); p.rect(14 + a, 45, 6, 3, dk);
+    limb(p, [[12, 34], [11 - a / 2, 39], [11 - a, 45]], 4, skin); p.rect(7 - a, 45, 6, 3, skin);
+    p.shape([[18, 8, 21], [23, 8, 22], [30, 9, 20]], skin);
+    p.shape([[18, 8, 13], [22, 8, 18], [27, 8, 21], [37, 6, 22]], hide);
+    for (const [x, y] of [[11, 24], [16, 27], [9, 29], [14, 32], [19, 31], [8, 35], [17, 35]]) p.rect(x, y, 3, 1, stripe);
+    for (let x = 6; x < 23; x += 3) p.rect(x, 38, 2, 1, hide);
+    p.oval(14, 11, 6, 7, skin); p.shape([[3, 11, 18], [6, 9, 21], [8, 14, 21], [15, 18, 22], [20, 19, 21]], hair);
+    p.oval(17, 2, 3, 2.4, hair); p.rect(12, 2, 10, 1, bone); p.dot(11, 1, bone); p.dot(11, 3, bone); p.dot(22, 1, bone); p.dot(22, 3, bone);
+    p.rect(9, 9, 3, 1, hair); p.rect(14, 9, 3, 1, hair); p.rect(9, 11, 2, 2, "#f4efe6"); p.dot(9, 11, "#1a1114"); p.dot(9, 12, "#1a1114"); p.rect(14, 11, 2, 2, "#f4efe6"); p.dot(14, 11, "#1a1114"); p.dot(14, 12, "#1a1114");
+    p.rect(11, 12, 2, 3, dk); p.rect(10, 16, 5, 1, "#f4efe6"); p.shape([[17, 10, 15], [19, 11, 14]], hair);
+    limb(p, [[19, 21], [18, 27], [9, 29]], 3, skin);
+    p.oval(3.5, 23, 2, 2, "#d9483b"); p.oval(7.5, 22.5, 2.2, 2.2, "#f2bf4e"); p.oval(11, 23.5, 1.8, 1.8, "#d9483b"); p.shape([[25, 1, 13], [28, 3, 11]], "#8a5a34"); p.rect(1, 25, 13, 1, "#b07a48");
   }),
   // a masala film hero: big quiff, dark glasses, moustache, scarf and an open jacket
   hero: () => sprite(34, 50, (p) => {
@@ -181,7 +223,8 @@ let CAVEMAN = null; // cut out of the home page picture when it loads
 let SITTING = null;
 function actor(id, mood, wag) {
   if (id === "caveman") return CAVEMAN;
-  const key = id === "floppy" ? id + (mood || "0") + !!wag : id;
+  if (id !== "floppy" && id !== "sage" && id !== "friend") mood = "";
+  const key = id + (mood || "0") + (id === "floppy" && !!wag);
   return made[key] || (made[key] = PAINT[id](mood || "0", wag));
 }
 
@@ -287,8 +330,8 @@ const ROOM_ART = {
     for (let k = -30; k < 30; k++) trunk(Math.floor(cx + k * 15 + rnd(k, 1) * 9), 1 + Math.floor(rnd(k, 2) * 2), far, mist, 0.3 + rnd(k, 3) * 0.08);
     for (let k = -16; k < 16; k++) trunk(Math.floor(cx + k * 33 + 14 + rnd(k, 5) * 9), 3, far + 1, leaf, 0.36);
     for (let x = -4; x < w + 8; x += 7) clump(x, far - 2 - Math.floor(rnd(x, 8) * 5), 5 + rnd(x, 9) * 4, 0.46);
-    // grass from the trees to our feet, and a river that comes down past the left side
-    const span = h - far, side = (y) => { const t = (y - far) / (F + 8 - far); return { mid: cx - 45 - t * 17 + Math.sin(t * 4.2) * 5, half: 9 + t * 27 }; };
+    // grass from the trees to our feet, and a river that comes down past the right side
+    const span = h - far, side = (y) => { const t = (y - far) / (F + 8 - far); return { mid: cx + 54 + t * 24 + Math.sin(t * 4.2) * 4, half: 9 + t * 22 }; };
     for (let y = far; y < h; y++) {
       const { mid, half: hw } = side(y), t = Math.min(1, (y - far) / (near - far));
       for (let x = 0; x < w; x++) {
@@ -309,7 +352,7 @@ const ROOM_ART = {
       if (d % 4 === 1) { put(lx - 1, far + d - 2, rgb("#f7a8bc")); put(lx + 1, far + d - 2, rgb("#f7a8bc")); put(lx, far + d - 3, rgb("#ffe0e4")); put(lx, far + d - 2, rgb("#ffd36a")); }
     }
     // the boulder
-    const bh = Math.round(Math.max(20, Math.min(36, F * 0.23))), bx = Math.min(cx + 50, w - 22), half = 34, foot = F + 5;
+    const bh = Math.round(Math.max(20, Math.min(36, F * 0.23))), bx = cx - 2, half = 34, foot = F + 5;
     for (let i = -half - 2; i <= half + 2; i++) {
       const u = i / half, top = foot - bh * Math.pow(Math.max(0, 1 - Math.abs(u) ** 3.2), 0.6) + (Math.abs(u) > 0.62 ? (vnoise(i / 4, 3) - 0.5) * 5 : 0);
       for (let y = Math.ceil(top); y < foot; y++) {
@@ -319,13 +362,13 @@ const ROOM_ART = {
     }
     for (let i = 0; i < 26; i++) { const x = bx - half + rnd(i, 51) * half * 2; for (let j = 0; j < 3 + rnd(i, 52) * 4; j++) shade(x + (j > 2 ? 1 : 0), foot + 1 - j, grass, 0.42 + j * 0.1); }
     // an old banyan on each side, with hanging roots
-    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { // the left one stands across the river
-      const tx = Math.round(s < 0 ? cx - 128 - k * 104 : cx + Math.max(84, Math.min(96, w - cx - 3)) + k * 104); if (tx < -20 || tx > w + 20) continue;
+    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { // the right one stands across the river
+      const tx = Math.round(s < 0 ? cx - Math.max(84, Math.min(96, cx - 3)) - k * 104 : cx + 134 + k * 104); if (tx < -20 || tx > w + 20) continue;
       trunk(tx, 8, F + 2, bark, 0.4);
       for (let i = 0; i < 6; i++) { const rx = tx - s * (11 + i * 5 + rnd(i, tx) * 3), end = F * (0.34 + rnd(i, tx + 5) * 0.24); for (let y = 0; y < end; y++) shade(rx + Math.sin(y / 11 + i) * 1.3, y, bark, 0.42); }
     }
     for (let i = 0; i < w / 2.4; i++) { const x = rnd(i, 61) * w, edge = Math.min(1, Math.abs(x - cx) / 86); clump(Math.floor(x), Math.floor(rnd(i, 62) * F * (0.07 + edge * 0.2)), 6 + rnd(i, 63) * 6, 0.24 + rnd(i, 64) * 0.16); }
-    W.seats = { sage: [bx - 1, foot - bh + 3], caveman: [cx - 4, F + 5] };
+    W.seats = { sage: [bx - 1, foot - bh + 3], caveman: [cx - 55, F + 5] };
     W.motes = { color: [240, 240, 150], n: 24, dy: -0.12, dx: 0.14, floor: F };
   },
 
