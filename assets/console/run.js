@@ -15,6 +15,7 @@ const MEET = [
   { kind: "eagle", x: 1960, v: 58, w: 26, h: 14 },
 ];
 const END = 2330; // the wise man's rock
+const PACES = [1, 1.25, 1.5, 2, 3, 4]; // Right and Left choose one. Everything speeds up together, so every jump still works
 const LEAP = 0.95; // seconds the leopard is in the air before it reaches him
 
 /* ---------- drawings ---------- */
@@ -167,6 +168,7 @@ function paintRiver(h, G) {
 }
 
 /* ---------- the game ---------- */
+let pace = 0, told = 0; // the chosen pace stays for the next try, and is told for a moment when it changes
 let G = null, RUN = null, BEAST = null, pack = null;
 // Draws everything for a screen of this size. F is the row of the ground.
 function fit(w, h, F) {
@@ -191,6 +193,12 @@ function where(m) { // where this one is now, measured from its feet: x along th
 }
 // Moves everything on by dt seconds. Says "there" once he has reached the wise man, and "again" when he starts over.
 function step(dt) {
+  told = Math.max(0, told - dt);
+  const n = Math.ceil(PACES[pace]); let news = ""; // more steps, not longer ones, so that the jumps stay the same
+  for (let i = 0; i < n && !news; i++) news = move(dt * PACES[pace] / n);
+  return news;
+}
+function move(dt) {
   G.t += dt;
   if (G.done) { G.done += dt; return G.done > 1.5 ? "there" : ""; }
   if (G.hit) { // a pause, then again from just before this one
@@ -212,6 +220,7 @@ function step(dt) {
 function tip() {
   if (G.hit) return G.misses > 2 ? "Ouch! B skips the game." : "Ouch! Try again.";
   if (G.done) return "";
+  if (told) return `Pace ${speed()}`;
   const m = MEET.find((q) => q.x > G.x && q.x - G.x < 215);
   if (m && (m.tip || G.misses)) return m.kind === "log" || m.kind === "boar" ? "Press A to jump" : "Hold Down to duck";
   return G.x < 190 ? "To the old man in the forest!" : "";
@@ -259,10 +268,12 @@ function draw(g, still) {
   g.fillStyle = "#77726b"; g.fillRect(b - 3, 6, 6, 9); g.fillStyle = "#b87850"; g.fillRect(b - 2, 8, 4, 3); g.fillStyle = "#f08a2c"; g.fillRect(b - 4, 13, 8, 2);
   g.fillStyle = SKIN; g.fillRect(Math.round(p) - 3, 6, 6, 5); g.fillStyle = HAIR; g.fillRect(Math.round(p) - 3, 10, 6, 4); g.fillRect(Math.round(p) - 1, 5, 3, 1); g.fillRect(Math.round(p), 7, 3, 1);
 }
+const speed = () => PACES[pace] + "x";
 function press(b) {
+  if (b === "left" || b === "right") { pace = Math.max(0, Math.min(PACES.length - 1, pace + (b === "right" ? 1 : -1))); told = 0.8; }
   if (b === "a" || b === "up") G.want = 0.14; // a jump asked for just before landing still counts
   if (b === "down") { G.down = true; G.duckFor = 0.45; }
 }
 const release = () => { if (G) G.down = false; };
-return { start, fit, step, draw, tip, press, release };
+return { start, fit, step, draw, tip, press, release, speed };
 })();

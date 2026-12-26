@@ -94,7 +94,7 @@ function help(s) {
   const many = options(s).length > 1, out = [];
   if (s.v === "text") return [["ud", "Scroll"], ["b", "Back"]];
   if (s.v === "scene") {
-    if (place(s) === "game") return [["d", "Duck"], ["a", "Jump"], ["b", "Skip"]];
+    if (place(s) === "game") return [["lr", `Pace ${Run.speed()}`], ["d", "Duck"], ["a", "Jump"], ["b", "Skip"]];
     if (s.act) return [["a", "Next"], ["b", "Leave"]];
     if (many) out.push(["ud", "Pick"]);
     if (before(s) >= 0 || s.picked) out.push(["l", "Previous"]);
@@ -124,12 +124,13 @@ function speak(lines, k = 0) { // one sentence at a time, and the last one stays
 
 /* ---------- drawing the words ---------- */
 const STAR = '<svg class="star" viewBox="0 0 9 9" role="img" aria-label="Finished"><path d="M4 0h1v2h1v1h3v1h-1v1h-1v1h1v3h-1v-1h-2v-1h-1v1h-2v1h-1v-3h1v-1h-1v-1h-1v-1h3v-1h1z"/></svg>';
-const ICON = { d: ["M5 9L1 3H9Z", "Down"], ud: ["M5 0L8 4H2ZM5 10L2 6H8Z", "Up and Down"], l: ["M1 5L7 1V9Z", "Left"], r: ["M9 5L3 1V9Z", "Right"] };
+const ICON = { lr: ["M4 1L0 5L4 9ZM6 1L10 5L6 9Z", "Left and Right"], d: ["M5 9L1 3H9Z", "Down"], ud: ["M5 0L8 4H2ZM5 10L2 6H8Z", "Up and Down"], l: ["M1 5L7 1V9Z", "Left"], r: ["M9 5L3 1V9Z", "Right"] };
 const menu = (s) => `<ul class="menu">${options(s).map((o, i) => `<li class="${i === s.i ? "on" : ""}"><span>${esc(o[0])}</span>${o[1] ? `<small>${esc(o[1])}</small>` : ""}${o[2] ? STAR : ""}</li>`).join("")}</ul>`;
 
 const says = (x) => NAMES[x.who] + (x.thinks ? " thinks" : "");
 const remember = (a, head) => (a.keep.length ? `${head}<ul class="keep">${a.keep.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>` : "");
 
+const showHelp = (s) => { $("help").innerHTML = help(s).map(([k, t]) => `<span>${ICON[k] ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${ICON[k][0]}"/></svg><i>${ICON[k][1]}:</i>` : `<b class="${k}">${k.toUpperCase()}</b>`}${t}</span>`).join(""); };
 function render(fresh) {
   const s = top_(), ui = $("ui");
   clearTimeout(typer); typing = null;
@@ -147,7 +148,7 @@ function render(fresh) {
     const lines = s.v === "rooms" ? r.says : [inRoom(s.r).length ? "Pick one, then go in." : "Nothing here yet."];
     speak(lines); heard = `${r.name}. ${lines.join(" ")} ${options(s)[s.i]?.[0] || ""}`;
   } else if (s.v === "scene" && place(s) === "game") {
-    ui.innerHTML = '<p id="tip" class="tip outline"></p>'; heard = "A small game. A jumps, Down ducks, B skips it.";
+    ui.innerHTML = '<p id="tip" class="tip outline"></p>'; heard = "A small game. A jumps, Down ducks, Right and Left change the pace, B skips it.";
   } else if (s.v === "scene" && s.act) {
     ui.innerHTML = ""; // nobody speaks while the picture moves
   } else if (s.v === "scene") {
@@ -170,7 +171,7 @@ function render(fresh) {
       : `<p><b>${esc(says(x))}:</b> ${esc(x.text)}</p>` + (x.t === "ask" ? `<ul>${x.opts.map((o) => `<li>${esc(o.text)}: ${esc(o.reply)}</li>`).join("")}</ul>` : "")).join("")}${remember(a, "<h3>Remember</h3>")}</div></div>`;
     $("body").scrollTop = s.y || 0; heard = a.title;
   }
-  $("help").innerHTML = help(s).map(([k, t]) => `<span>${ICON[k] ? `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${ICON[k][0]}"/></svg><i>${ICON[k][1]}:</i>` : `<b class="${k}">${k.toUpperCase()}</b>`}${t}</span>`).join("");
+  showHelp(s);
   $("heard").textContent = heard;
   layout();
   const list = ui.querySelector(".menu"), on = ui.querySelector("li.on");
@@ -253,7 +254,7 @@ function openArticle(s, asText) {
 function press(b) { act(b); sync(); }
 function act(b) {
   const s = top_(), n = options(s).length;
-  if (s.v === "scene" && place(s) === "game") { if (b === "b") advance(s, after(s, s.n + 1)); else Run.press(b); return; }
+  if (s.v === "scene" && place(s) === "game") { if (b === "b") advance(s, after(s, s.n + 1)); else { Run.press(b); if (b === "left" || b === "right") { showHelp(s); $("heard").textContent = `Pace ${Run.speed()}`; } } return; }
   if (s.v === "scene" && s.act && b !== "b") { if (b === "a") endAct(s); return; }
   if (b === "b") { if (stack.length > 1) go(null, true); return; }
   if (s.v === "text") {
