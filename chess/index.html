@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess - Caveman Chronicles</title>
+<meta name="description" content="Play against an opponent that learns from your games, and train on your own mistakes">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="pieces/wn.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <section id="menu" class="menu" hidden>
+    <h1>Chess</h1>
+    <p class="row" aria-hidden="true"><img src="pieces/wr.svg" alt=""><img src="pieces/wn.svg" alt=""><img src="pieces/wk.svg" alt=""><img src="pieces/bq.svg" alt=""><img src="pieces/bn.svg" alt=""><img src="pieces/br.svg" alt=""></p>
+    <button type="button" id="to-camp" data-go="camp" class="main">Training camp</button>
+    <button type="button" data-go="casual">Casual</button>
+  </section>
+
+  <section id="camp" class="menu" hidden>
+    <h1>Training camp</h1>
+    <button type="button" id="new-camp" class="main">New game</button>
+    <button type="button" data-go="training">Training room</button>
+    <div class="room">
+      <p id="repo-text"></p>
+      <button type="button" id="connect">Connect GitHub</button>
+    </div>
+    <button type="button" data-go="" class="quiet">Back</button>
+  </section>
+
+  <section id="casual" class="menu" hidden>
+    <h1>Casual</h1>
+    <button type="button" id="new-casual" class="main">New game</button>
+    <button type="button" data-go="" class="quiet">Back</button>
+  </section>
+
+  <section id="training" hidden>
+    <h1>Training room</h1>
+    <div class="room">
+      <h2>Your mistakes</h2>
+      <p id="own-text"></p>
+      <button type="button" id="own" class="main" disabled>Start 10 positions</button>
+    </div>
+    <div class="room">
+      <h2>Woodpecker</h2>
+      <p id="wood-text"></p>
+      <div class="bar" id="wood-bar" hidden><span></span></div>
+      <button type="button" id="wood" class="main" disabled>Start</button>
+      <table id="rounds" hidden><thead><tr><th>Round</th><th>Done</th><th>Right</th><th>Average</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="room" id="kinds" hidden>
+      <h2>How you're doing</h2>
+      <table><thead><tr><th>Best move was</th><th>Tries</th><th>Right</th><th>Fast</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="room for-owner" id="articles" hidden>
+      <h2>Write article</h2>
+      <button type="button" id="write-last-game">About your last game</button>
+      <button type="button" id="write-last-session">About your last Woodpecker set</button>
+    </div>
+    <button type="button" data-go="camp" class="quiet">Back</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="screen">
+      <div class="player"><span class="name" id="count"></span><span class="clock" id="clock" role="timer"></span></div>
+      <div id="board">
+        <div id="squares" role="group" aria-label="Chess board"></div>
+        <svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+
+    <div class="for-game">
+      <button type="button" id="resign">Resign</button>
+      <section id="after" hidden>
+        <h2 id="result"></h2>
+        <p id="target"></p>
+        <p id="progress"></p>
+        <div id="review" hidden>
+          <div class="steps">
+            <button type="button" id="previous-moment" aria-label="Previous moment">‹</button>
+            <h3 id="step"></h3>
+            <button type="button" id="next-moment" aria-label="Next moment">›</button>
+          </div>
+          <p id="moment"></p>
+          <p class="key"><span class="yours">Your move</span><span class="better">Better move</span><span class="reply">Their answer</span></p>
+        </div>
+      </section>
+      <div class="controls" id="ended" hidden>
+        <button type="button" id="leave">Back</button>
+        <button type="button" id="again" class="main">New game</button>
+        <button type="button" id="write-game" class="for-owner" hidden>Write article</button>
+      </div>
+    </div>
+
+    <div class="for-session">
+      <section id="answer" hidden>
+        <h2 id="grade" tabindex="-1"></h2>
+        <p id="why"></p>
+        <p class="key" id="key"><span class="yours">Your move</span><span class="better">Best move</span><span class="reply">Their answer</span></p>
+      </section>
+      <div class="controls">
+        <button type="button" id="stop">Stop</button>
+        <button type="button" id="rest" hidden>Play it out</button>
+        <button type="button" id="give">Show me</button>
+        <button type="button" id="next" class="main" hidden>Next</button>
+      </div>
+    </div>
+
+    <div class="for-article">
+      <section id="thoughts">
+        <div class="steps">
+          <button type="button" id="thought-back" aria-label="Previous moment">‹</button>
+          <h3 id="thought-step"></h3>
+          <button type="button" id="thought-on" aria-label="Next moment">›</button>
+        </div>
+        <p id="thought-text"></p>
+        <label for="thought">What were you thinking here?</label>
+        <textarea id="thought" rows="3"></textarea>
+      </section>
+      <section>
+        <label for="about">What should the article be about?</label>
+        <textarea id="about" rows="2"></textarea>
+        <p class="small">You can leave any of these empty.</p>
+      </section>
+      <div class="controls">
+        <button type="button" id="article-leave">Back</button>
+        <button type="button" id="article-make" class="main">Make the file</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="summary" hidden>
+    <div class="room">
+      <h2 id="score"></h2>
+      <p id="score-text"></p>
+      <button type="button" id="more" class="main">More</button>
+      <button type="button" id="write-session" class="for-owner" hidden>Write article</button>
+      <button type="button" id="back">Back to the training room</button>
+    </div>
+  </section>
+
+  <p id="note" role="status"></p>
+  <footer id="foot" hidden><a href="../">Caveman Chronicles</a><a href="licences.html">About and licences</a></footer>
+</main>
+
+<dialog id="colours" aria-labelledby="colours-title">
+  <form method="dialog">
+    <fieldset id="levels">
+      <legend>Which level?</legend>
+      <div>
+        <label><input type="radio" name="level" value="1"><span>1</span></label><label><input type="radio" name="level" value="2"><span>2</span></label><label><input type="radio" name="level" value="3"><span>3</span></label><label><input type="radio" name="level" value="4"><span>4</span></label><label><input type="radio" name="level" value="5"><span>5</span></label><label><input type="radio" name="level" value="6"><span>6</span></label><label><input type="radio" name="level" value="7"><span>7</span></label><label><input type="radio" name="level" value="8"><span>8</span></label>
+      </div>
+      <p>1 is the easiest and 8 the hardest.</p>
+    </fieldset>
+    <h2 id="colours-title">Which side do you want?</h2>
+    <div class="choices">
+      <button value="white"><img src="pieces/wk.svg" alt="">White</button>
+      <button value="random"><span class="both"><img src="pieces/wk.svg" alt=""><img src="pieces/bk.svg" alt=""></span>Either</button>
+      <button value="black"><img src="pieces/bk.svg" alt="">Black</button>
+    </div>
+    <button value="" class="quiet">Cancel</button>
+  </form>
+</dialog>
+<dialog id="connecting" aria-labelledby="connecting-title">
+  <form method="dialog">
+    <h2 id="connecting-title">Connect GitHub</h2>
+    <ol>
+      <li><a href="https://github.com/new?name=chaturanga&amp;visibility=private" target="_blank" rel="noopener">Make a private repository</a> called <b>chaturanga</b>. Do this once.</li>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=Chess&amp;description=Games+and+training&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">Make a key</a>. Under Repository access, choose <b>Only select repositories</b> and pick <b>chaturanga</b>. Then press Generate token and copy it.</li>
+      <li><label for="token">Paste the key here:</label></li>
+    </ol>
+    <input type="password" id="token" autocomplete="off" spellcheck="false">
+    <p class="small">The key stays in this browser and can only open the repository you picked.</p>
+    <button value="yes" class="main">Connect</button>
+    <button value="" class="quiet" formnovalidate>Cancel</button>
+  </form>
+</dialog>
+<dialog id="disconnecting" aria-labelledby="disconnecting-title">
+  <form method="dialog">
+    <h2 id="disconnecting-title">Disconnect GitHub?</h2>
+    <p>Your games and training stay both here and in the repository. This browser forgets the key.</p>
+    <div class="choices"><button value="">Stay connected</button><button value="yes">Disconnect</button></div>
+  </form>
+</dialog>
+<dialog id="promotion" aria-labelledby="promotion-title">
+  <form method="dialog">
+    <h2 id="promotion-title">Pick your new piece</h2>
+    <div class="choices" id="promotions"></div>
+    <button value="" class="quiet">Cancel</button>
+  </form>
+</dialog>
+<dialog id="resigning" aria-labelledby="resigning-title">
+  <form method="dialog">
+    <h2 id="resigning-title">Resign this game?</h2>
+    <div class="choices"><button value="">Keep playing</button><button value="yes">Resign</button></div>
+  </form>
+</dialog>
+</body>
+</html>
